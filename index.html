@@ -78,17 +78,19 @@
 
   /* ===== App shell ===== */
   .app{
-    display:grid;
-    grid-template-columns:76px 1fr;
+    display:flex;
     min-height:100vh;
     position:relative; z-index:1;
+    width:100%;
   }
   @media (max-width:900px){
-    .app{grid-template-columns:1fr;}
+    .app{flex-direction:column;}
   }
 
   /* ===== Rail nav (desktop) ===== */
   .rail{
+    width:76px;
+    flex-shrink:0;
     border-right:1px solid var(--border);
     display:flex; flex-direction:column; align-items:center;
     padding:22px 0 18px;
@@ -166,7 +168,7 @@
   .rail-btn:hover .tip{opacity:1;}
 
   /* ===== Main column ===== */
-  .main{min-width:0;}
+  .main{min-width:0; flex:1; width:100%;}
 
   /* ===== Top bar ===== */
   .topbar{
@@ -685,32 +687,173 @@
   .theme-lbl{font-size:11.5px; font-weight:600;}
   .theme-opt .lang-check{position:absolute; top:6px; right:8px; font-size:11px;}
 
-  /* ===== Page transitions ===== */
-  .view{ animation:viewIn .32s cubic-bezier(.2,.8,.3,1); }
-  @keyframes viewIn{
-    from{ opacity:0; transform:translateY(10px); }
-    to{ opacity:1; transform:translateY(0); }
+  /* ===== Page transitions with 3D depth ===== */
+  .view{
+    animation:view3dIn .38s cubic-bezier(.16, 1, .3, 1);
+    transform-origin: center top;
+  }
+  @keyframes view3dIn{
+    from{ opacity:0; transform:perspective(1200px) rotateX(4deg) translateY(16px) scale(.98); }
+    to{ opacity:1; transform:perspective(1200px) rotateX(0) translateY(0) scale(1); }
   }
 
-  /* ===== Tilt / floating cards ===== */
-  .hero-card, .product, .quick-item, .cat-item, .manage-item, .amt-opt{
-    will-change:transform;
+  /* ===== Tilt / floating cards & 3D Layering ===== */
+  .hero-card, .product, .quick-item, .cat-item, .manage-item, .amt-opt, .balance-card, .signup-card, .adl-wrap, .panel, .reg-wrap{
+    transform-style:preserve-3d;
+    transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .2s ease;
   }
-  .hero-card .blob{ animation:floaty 7s ease-in-out infinite; }
-  .hero-card .blob.b2{ animation-delay:1.2s; animation-duration:9s; }
-  .balance-card .blob{ animation:floaty 8s ease-in-out infinite; }
-  .balance-card .b2{ animation-delay:1s; }
-  @keyframes floaty{
-    0%,100%{ transform:translate(0,0); }
-    50%{ transform:translate(-8px,10px); }
+  .product{
+    transform:perspective(1000px) translateZ(0);
+  }
+  .product:hover{
+    transform:perspective(1000px) translateY(-6px) translateZ(14px) rotateX(2deg);
+    border-color:rgba(255,107,69,.55);
+    box-shadow:0 22px 40px -15px rgba(0,0,0,.7), 0 0 25px -8px rgba(255,107,69,.25);
+  }
+  .product-art{
+    transform-style:preserve-3d;
+  }
+  .product-art span{
+    display:inline-block;
+    transition:transform .3s cubic-bezier(.2,1.2,.3,1);
+    transform:translateZ(18px);
+    filter:drop-shadow(0 8px 16px rgba(0,0,0,.4));
+  }
+  .product:hover .product-art span{
+    transform:translateZ(32px) scale(1.18) rotate(5deg);
+  }
+  .product .off-badge{
+    transform:translateZ(24px);
+    box-shadow:0 4px 12px rgba(0,0,0,.35);
+  }
+  .product-body{
+    transform:translateZ(10px);
   }
 
-  /* Button micro-interactions */
+  .hero-card{
+    transform:perspective(1200px) translateZ(0);
+    box-shadow:0 18px 36px -12px rgba(0,0,0,.5);
+  }
+  .hero-card:hover{
+    box-shadow:0 26px 50px -15px rgba(0,0,0,.65);
+  }
+  .hero-top{
+    transform:translateZ(25px);
+  }
+  .hero-cta{
+    transform:translateZ(30px);
+    box-shadow:0 8px 20px -6px rgba(0,0,0,.4);
+  }
+  .hero-card .blob{ animation:floaty3d 8s ease-in-out infinite; }
+  .hero-card .blob.b2{ animation-delay:1.5s; animation-duration:10s; }
+  .balance-card .blob{ animation:floaty3d 9s ease-in-out infinite; }
+  .balance-card .b2{ animation-delay:1.2s; }
+  
+  @keyframes floaty3d{
+    0%,100%{ transform:translate3d(0,0,0) rotate(0deg); }
+    33%{ transform:translate3d(-10px,12px,20px) rotate(4deg); }
+    66%{ transform:translate3d(8px,-6px,-15px) rotate(-3deg); }
+  }
+
+  /* 3D Interactive Floating Coins & Icons */
+  .adl-icon{
+    animation:iconFloat3d 4s ease-in-out infinite;
+    transform-style:preserve-3d;
+    box-shadow:0 14px 30px -10px rgba(255,107,69,.4);
+  }
+  @keyframes iconFloat3d{
+    0%,100%{ transform:perspective(600px) translateY(0) rotateY(0deg) rotateX(0deg); }
+    50%{ transform:perspective(600px) translateY(-8px) rotateY(15deg) rotateX(-5deg); box-shadow:0 22px 35px -10px rgba(255,107,69,.5); }
+  }
+  .adl-wrap{
+    animation:card3dRise .5s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes card3dRise{
+    from{ opacity:0; transform:perspective(900px) translateY(24px) rotateX(6deg); }
+    to{ opacity:1; transform:perspective(900px) translateY(0) rotateX(0); }
+  }
+
+  .balance-card{
+    transform:perspective(1000px) translateZ(0);
+    box-shadow:0 18px 40px -12px rgba(255,107,69,.4);
+  }
+  .balance-card:hover{
+    transform:perspective(1000px) translateY(-4px) rotateX(2deg);
+    box-shadow:0 24px 50px -14px rgba(255,107,69,.55);
+  }
+  .balance-card .amt{
+    transform:translateZ(26px);
+    text-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .balance-meta{
+    transform:translateZ(18px);
+  }
+
+  .quick-item{
+    transform:perspective(800px) translateZ(0);
+  }
+  .quick-item:hover{
+    transform:perspective(800px) translateY(-5px) translateZ(16px);
+    box-shadow:0 14px 28px -8px rgba(0,0,0,.45);
+    border-color:var(--coral);
+  }
+  .quick-ic{
+    transition:transform .3s cubic-bezier(.2,1.2,.3,1);
+    transform:translateZ(14px);
+  }
+  .quick-item:hover .quick-ic{
+    transform:translateZ(26px) scale(1.15) rotate(6deg);
+  }
+
+  .cat-item{
+    transform:perspective(900px) translateZ(0);
+  }
+  .cat-item:hover{
+    transform:perspective(900px) translateY(-3px) translateZ(10px);
+    border-color:var(--coral);
+    box-shadow:0 12px 24px -8px rgba(0,0,0,.4);
+  }
+  .cat-ic{
+    transition:transform .25s ease;
+  }
+  .cat-item:hover .cat-ic{
+    transform:scale(1.12) rotate(4deg);
+  }
+
+  .wallet-chip{
+    transform-style:preserve-3d;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .wallet-chip:hover{
+    transform:translateY(-2px) scale(1.02);
+    box-shadow:0 6px 18px -4px rgba(255,107,69,.3);
+  }
+
+  /* Button micro-interactions with 3D press */
   button, .hero-cta, .btn-coral, .quick-item, .cat-item, .manage-item, .icon-btn, .amt-opt, .pay-chip{
     transition:transform .12s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
-  button:active, .hero-cta:active, .btn-coral:active{ transform:scale(.96) !important; }
+  button:active, .hero-cta:active, .btn-coral:active{
+    transform:scale(.95) translateY(1px) !important;
+  }
+  .btn-coral{
+    transform-style:preserve-3d;
+    box-shadow:0 10px 24px -8px rgba(255,107,69,.55);
+  }
+  .btn-coral:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 32px -8px rgba(255,107,69,.7);
+  }
   .icon-btn:active{ transform:scale(.88) !important; }
+
+  /* 3D Shiny Glass Reflection overlay on interactive cards */
+  .product::after, .hero-card::after, .balance-card::after{
+    content:'';
+    position:absolute; inset:0;
+    background:linear-gradient(125deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 60%);
+    pointer-events:none;
+    border-radius:inherit;
+  }
 
   /* ===== Success checkmark popup ===== */
   .success-pop{
@@ -831,22 +974,99 @@
   .reg-submit{width:100%; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; padding:15px; font-size:14.5px;}
   .reg-submit:disabled{opacity:.5; cursor:not-allowed;}
 
-  /* ===== Waiting for approval screen ===== */
-  .wait-wrap{max-width:400px; margin:60px auto 0; text-align:center; padding:0 4px;}
-  .wait-ic{
-    width:84px; height:84px; border-radius:26px; background:rgba(255,193,79,.14);
-    display:flex; align-items:center; justify-content:center; margin:0 auto 22px; color:#ffc14f;
-    animation:floaty 4.5s ease-in-out infinite;
+  /* ===== Waiting for approval screen & 3D Cards ===== */
+  .wait-wrap{
+    max-width:440px; margin:40px auto 0; text-align:center; padding:32px 24px;
+    background:var(--surface); border:1px solid var(--border); border-radius:28px;
+    transform-style:preserve-3d;
+    perspective:1000px;
+    box-shadow:0 24px 60px -15px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.04);
+    animation:card3dRise .6s cubic-bezier(.16,1,.3,1);
+    position:relative;
+    overflow:hidden;
   }
-  .wait-ic svg{width:36px; height:36px;}
-  .wait-wrap h2{font-family:var(--display); font-size:21px; font-weight:700; margin-bottom:12px;}
-  .wait-msg{font-size:14px; color:var(--text-dim); line-height:1.65; max-width:340px; margin:0 auto;}
+  .wait-wrap::before{
+    content:''; position:absolute; top:0; left:-100%; width:200%; height:100%;
+    background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.05) 50%, transparent 60%);
+    animation:shinePass 6s infinite ease-in-out;
+    pointer-events:none;
+  }
+  @keyframes shinePass{
+    0%{ transform:translateX(0); }
+    30%, 100%{ transform:translateX(100%); }
+  }
+  .wait-ic-3d-ring{
+    position:relative; width:100px; height:100px; margin:0 auto 24px;
+    display:flex; align-items:center; justify-content:center;
+    transform-style:preserve-3d;
+  }
+  .wait-ic-3d-pulse{
+    position:absolute; inset:-8px; border-radius:34px;
+    background:radial-gradient(circle, rgba(255,193,79,.35) 0%, transparent 70%);
+    animation:pulseRing3d 3s ease-in-out infinite;
+    transform:translateZ(-10px);
+  }
+  @keyframes pulseRing3d{
+    0%,100%{ transform:translateZ(-10px) scale(.9); opacity:.4; }
+    50%{ transform:translateZ(-10px) scale(1.25); opacity:.85; }
+  }
+  .wait-ic{
+    width:92px; height:92px; border-radius:28px; background:linear-gradient(135deg, rgba(255,193,79,.22), rgba(255,140,0,.15));
+    border:1.5px solid rgba(255,193,79,.4);
+    display:flex; align-items:center; justify-content:center; margin:0 auto; color:#ffc14f;
+    animation:waitFloat3d 4s ease-in-out infinite;
+    transform-style:preserve-3d;
+    box-shadow:0 16px 36px -8px rgba(255,193,79,.4), inset 0 2px 4px rgba(255,255,255,.2);
+  }
+  .wait-ic svg{
+    width:42px; height:42px;
+    transform:translateZ(20px);
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));
+  }
+  .wait-ic svg .clock-hand{
+    transform-origin: 12px 12px;
+    animation:clockTick3d 8s linear infinite;
+  }
+  @keyframes clockTick3d{
+    from{ transform:rotate(0deg); }
+    to{ transform:rotate(360deg); }
+  }
+  @keyframes waitFloat3d{
+    0%,100%{ transform:perspective(800px) translateY(0) rotateY(0deg) rotateX(0deg); }
+    50%{ transform:perspective(800px) translateY(-10px) rotateY(12deg) rotateX(-6deg); }
+  }
+  .wait-wrap h2{
+    font-family:var(--display); font-size:24px; font-weight:700; margin-bottom:12px;
+    transform:translateZ(18px);
+  }
+  .wait-msg{
+    font-size:14px; color:var(--text-dim); line-height:1.65; max-width:340px; margin:0 auto;
+    transform:translateZ(12px);
+  }
   .wait-ref{
-    display:inline-block; margin-top:20px; font-family:var(--mono); font-size:12px; color:var(--text-faint);
-    background:var(--surface-2); border:1px solid var(--border); padding:8px 16px; border-radius:100px;
+    display:inline-flex; align-items:center; gap:8px; margin-top:24px; font-family:var(--mono); font-size:12.5px; color:var(--text-faint);
+    background:var(--surface-2); border:1px solid var(--border); padding:10px 20px; border-radius:100px;
+    transform:translateZ(20px);
+    box-shadow:0 8px 20px -6px rgba(0,0,0,.4);
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .wait-ref:hover{
+    transform:translateZ(26px) scale(1.03);
+    border-color:var(--coral);
   }
   .wait-ref span{color:var(--coral-2); font-weight:700;}
-  .rej-ic{background:rgba(255,90,90,.14); color:#ff5a5a;}
+  .rej-ic{
+    background:linear-gradient(135deg, rgba(255,90,90,.22), rgba(194,46,46,.15));
+    border-color:rgba(255,90,90,.4);
+    color:#ff5a5a;
+    box-shadow:0 16px 36px -8px rgba(255,90,90,.4), inset 0 2px 4px rgba(255,255,255,.2);
+  }
+  .maint-ic{
+    background:linear-gradient(135deg, rgba(139,127,240,.22), rgba(74,63,168,.15));
+    border-color:rgba(139,127,240,.4);
+    color:#8b7ff0;
+    box-shadow:0 16px 36px -8px rgba(139,127,240,.4), inset 0 2px 4px rgba(255,255,255,.2);
+  }
 
   /* ===== Payment gateway toggles ===== */
   .pg-list{display:flex; flex-direction:column; gap:1px; background:var(--border); border-radius:14px; overflow:hidden; border:1px solid var(--border);}
@@ -1243,6 +1463,35 @@
 <!-- 3D ORDER SUCCESS ANIMATION -->
 <!-- IN-APP CONFIRM MODAL — replaces window.confirm(), which sandboxed artifact iframes
      can silently block, making destructive-action buttons appear completely unresponsive -->
+<!-- FAQ MODAL -->
+<div class="order-success-overlay" id="faqOverlay" hidden>
+  <div class="os-card" style="max-width:540px; text-align:left;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="font-size:18px; margin:0;">Frequently Asked Questions</h2>
+      <button class="icon-btn" onclick="closeFaqModal()" style="width:32px; height:32px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px; max-height:360px; overflow-y:auto; padding-right:6px;">
+      <div>
+        <h4 style="font-size:13.5px; margin:0 0 4px; color:var(--text);">How fast are gift cards delivered?</h4>
+        <p style="font-size:12.5px; color:var(--text-dim); line-height:1.6; margin:0;">Most gift cards are delivered directly to your registered email in under 30 minutes after checkout.</p>
+      </div>
+      <div>
+        <h4 style="font-size:13.5px; margin:0 0 4px; color:var(--text);">How does the wallet checkout work?</h4>
+        <p style="font-size:12.5px; color:var(--text-dim); line-height:1.6; margin:0;">Top up your wallet with UPI, PhonePe, or Cards. Purchases deduct directly from your available balance for zero-failure checkout.</p>
+      </div>
+      <div>
+        <h4 style="font-size:13.5px; margin:0 0 4px; color:var(--text);">Can I cancel or refund a gift card?</h4>
+        <p style="font-size:12.5px; color:var(--text-dim); line-height:1.6; margin:0;">Digital gift cards are irreversible once generated. If your order is Pending, you can reach out via WhatsApp support.</p>
+      </div>
+      <div>
+        <h4 style="font-size:13.5px; margin:0 0 4px; color:var(--text);">How do I contact customer care?</h4>
+        <p style="font-size:12.5px; color:var(--text-dim); line-height:1.6; margin:0;">You can chat directly with our team on WhatsApp or send an email through the Support tab.</p>
+      </div>
+    </div>
+    <button class="btn-coral" style="width:100%; margin-top:20px;" onclick="closeFaqModal()">Close</button>
+  </div>
+</div>
+
 <div class="order-success-overlay" id="confirmOverlay" hidden>
   <div class="os-card" style="max-width:360px;">
     <div class="os-check-ring" style="background:linear-gradient(135deg,#ff5a5a,#c22e2e); box-shadow:0 16px 40px -12px rgba(255,90,90,.5);">
@@ -1365,7 +1614,7 @@
 
           <div class="sec-head"><h3 data-i18n="home.quickActions">Quick Actions</h3></div>
           <div class="quick-grid">
-            <button class="quick-item" data-view="cart">
+            <button class="quick-item" onclick="openProfileTab('orders')">
               <div class="quick-ic" style="background:rgba(255,107,69,.14);"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a5c" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div>
               <span data-i18n="home.myOrders">My Orders</span>
             </button>
@@ -1373,7 +1622,7 @@
               <div class="quick-ic" style="background:rgba(139,127,240,.16);"><svg viewBox="0 0 24 24" fill="none" stroke="#8b7ff0" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg></div>
               <span data-i18n="nav.cart">Cart</span>
             </button>
-            <button class="quick-item">
+            <button class="quick-item" onclick="openProfileTab('support')">
               <div class="quick-ic" style="background:rgba(47,209,128,.14);"><svg viewBox="0 0 24 24" fill="none" stroke="#2fd180" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M8 12h8M8 15.5h5"/></svg></div>
               <span data-i18n="home.support">Support</span>
             </button>
@@ -1528,7 +1777,9 @@
       <!-- Orders -->
       <div class="pf-panel" id="pf-orders" hidden>
         <div class="sec-head" style="margin-top:4px;"><h3>Order History</h3></div>
-        <div class="dashed-empty">No orders yet — your purchases will appear here.</div>
+        <div id="pfOrderHistoryList">
+          <div class="dashed-empty">No orders yet — your purchases will appear here.</div>
+        </div>
       </div>
 
       <!-- Transactions -->
@@ -1553,9 +1804,9 @@
       <div class="pf-panel" id="pf-support" hidden>
         <div class="sec-head" style="margin-top:4px;"><h3>Support</h3></div>
         <div class="profile-list">
-          <div class="profile-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg><span>Chat on WhatsApp · <span id="supportWhatsappDisplay" style="color:var(--text-dim); font-weight:500;">—</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
-          <div class="profile-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg><span>Email · <span id="supportEmailDisplay" style="color:var(--text-dim); font-weight:500;">—</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
-          <div class="profile-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 1.7-2.8 3.3M12 16.5h.01"/></svg><span>FAQs</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="profile-row" style="cursor:pointer;" onclick="openWhatsAppSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg><span>Chat on WhatsApp · <span id="supportWhatsappDisplay" style="color:var(--text-dim); font-weight:500;">—</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="profile-row" style="cursor:pointer;" onclick="openEmailSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg><span>Email · <span id="supportEmailDisplay" style="color:var(--text-dim); font-weight:500;">—</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="profile-row" style="cursor:pointer;" onclick="openFaqModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 1.7-2.8 3.3M12 16.5h.01"/></svg><span>FAQs</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
         </div>
         <p class="sub" style="margin-top:14px;">These contact details are configured by our team and kept up to date.</p>
       </div>
@@ -1715,41 +1966,51 @@
 
     <!-- ===================== WAITING FOR APPROVAL ===================== -->
     <section class="view" id="view-waiting" hidden>
-      <div class="wait-wrap">
-        <div class="wait-ic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+      <div class="wait-wrap" data-tilt>
+        <div class="wait-ic-3d-ring">
+          <div class="wait-ic-3d-pulse"></div>
+          <div class="wait-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path class="clock-hand" d="M12 7v5l3.5 2"/></svg>
+          </div>
         </div>
         <h2>Registration received</h2>
         <p class="wait-msg">Please wait, we will confirm your request and update you via WhatsApp within 24 hours.</p>
         <div class="wait-ref" id="waitRefRow">Reference ID · <span id="waitRefId">—</span></div>
-        <a href="#" class="back-link" style="margin-top:22px;" onclick="showView('profile');return false;">← Back to app</a>
+        <a href="#" class="back-link" style="margin-top:24px;" onclick="showView('profile');return false;">← Back to app</a>
       </div>
     </section>
 
     <!-- ===================== REJECTED ===================== -->
     <section class="view" id="view-rejected" hidden>
-      <div class="wait-wrap">
-        <div class="wait-ic rej-ic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+      <div class="wait-wrap" data-tilt>
+        <div class="wait-ic-3d-ring">
+          <div class="wait-ic-3d-pulse" style="background:radial-gradient(circle, rgba(255,90,90,.35) 0%, transparent 70%);"></div>
+          <div class="wait-ic rej-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+          </div>
         </div>
         <h2>Account request rejected</h2>
         <p class="wait-msg">Your account request has been rejected by the admin.</p>
         <div class="wait-ref" id="rejRefRow">Reference ID · <span id="rejRefId">—</span></div>
-        <a href="#" class="btn-coral" style="margin-top:22px; display:inline-flex;" onclick="showView('register');return false;">Try registering again</a>
-        <br>
-        <a href="#" class="back-link" style="margin-top:14px;" onclick="showView('profile');return false;">← Back to app</a>
+        <div style="margin-top:24px;">
+          <a href="#" class="btn-coral" style="display:inline-flex; padding:12px 24px;" onclick="showView('register');return false;">Try registering again</a>
+        </div>
+        <a href="#" class="back-link" style="margin-top:16px;" onclick="showView('profile');return false;">← Back to app</a>
       </div>
     </section>
 
     <!-- ===================== MAINTENANCE MODE ===================== -->
     <section class="view" id="view-maintenance" hidden>
-      <div class="wait-wrap">
-        <div class="wait-ic" style="background:rgba(139,127,240,.14); color:#8b7ff0;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+      <div class="wait-wrap" data-tilt>
+        <div class="wait-ic-3d-ring">
+          <div class="wait-ic-3d-pulse" style="background:radial-gradient(circle, rgba(139,127,240,.35) 0%, transparent 70%);"></div>
+          <div class="wait-ic maint-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+          </div>
         </div>
         <h2>Down for maintenance</h2>
         <p class="wait-msg">This application is currently unavailable. Please check back shortly.</p>
-        <a href="#" class="back-link" style="margin-top:22px;" onclick="showView('login');return false;">← Back to Login</a>
+        <a href="#" class="back-link" style="margin-top:24px;" onclick="showView('login');return false;">← Back to Login</a>
       </div>
     </section>
 
@@ -1855,7 +2116,7 @@
           <h2>Control Panel</h2>
         </div>
         <div class="adm-head-actions">
-          <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2.2M19.8 12H22M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button>
+          <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2.2M19.8 12H22M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button>
           <button class="icon-btn" title="Exit admin" onclick="showView('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
         </div>
       </div>
@@ -1879,7 +2140,7 @@
         <button class="switch" id="maintenanceSwitch" onclick="toggleMaintenanceMode(this)"><span class="knob"></span></button>
       </div>
 
-      <div class="sec-head" style="margin-top:26px;"><h3>Signup Requests (<span id="signupCount">1</span>)</h3></div>
+      <div class="sec-head" id="signupRequestsAnchor" style="margin-top:26px;"><h3>Signup Requests (<span id="signupCount">1</span>)</h3></div>
       <div id="signupRequestsList"></div>
       <div class="dashed-empty" id="noSignups" hidden style="margin-top:10px; color:var(--lavender);">No pending signup requests</div>
 
@@ -2093,6 +2354,40 @@
         <div class="cust-list" id="couponList" style="margin-top:14px;"></div>
       </div>
 
+      <div class="sec-head" style="margin-top:26px;"><h3>Admin Security &amp; Password</h3></div>
+      <div class="panel">
+        <h4>Change Admin Password</h4>
+        <p class="sub">Update the admin panel login password. You must verify your current password to set a new one.</p>
+        <div class="reg-field-wrap" style="margin-top:12px;">
+          <label>Current admin password</label>
+          <div class="adl-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input type="password" id="adminCurrentPass" placeholder="Enter current password">
+            <button type="button" class="adl-eye" onclick="toggleFieldPass('adminCurrentPass')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="reg-grid" style="margin-top:6px;">
+          <div class="reg-field-wrap">
+            <label>New password</label>
+            <div class="adl-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input type="password" id="adminNewPass" placeholder="Min. 6 characters">
+              <button type="button" class="adl-eye" onclick="toggleFieldPass('adminNewPass')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div class="reg-field-wrap">
+            <label>Confirm new password</label>
+            <div class="adl-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+              <input type="password" id="adminConfirmPass" placeholder="Re-enter new password">
+              <button type="button" class="adl-eye" onclick="toggleFieldPass('adminConfirmPass')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <p class="field-error" id="adminPassError" hidden style="margin-top:8px;"></p>
+        <button class="btn-coral" style="padding:11px 22px; font-size:13px; margin-top:12px;" onclick="changeAdminPassword()">Update Admin Password</button>
+      </div>
+
       <div class="sec-head" style="margin-top:26px;"><h3>Manage</h3></div>
       <div class="manage-grid">
         <button class="manage-item" onclick="showView('admincustomers')">
@@ -2100,7 +2395,7 @@
           <span class="manage-badge" id="customersBadge">2</span>
           <p>Customers</p>
         </button>
-        <button class="manage-item" onclick="showView('admin')">
+        <button class="manage-item" onclick="document.getElementById('signupRequestsAnchor').scrollIntoView({behavior:'smooth', block:'start'})">
           <div class="manage-ic" style="background:rgba(255,193,79,.16); color:#ffc14f;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4.2 5-6 8-6s6.4 1.8 8 6"/></svg></div>
           <p>Requests</p>
         </button>
@@ -2634,6 +2929,7 @@ function productCard(p){
 function renderTrending(){
   const el = document.getElementById('trendingRow');
   if(el) el.innerHTML = products.slice(0, 6).map(productCard).join('');
+  if(typeof attachAllTilts === 'function') attachAllTilts();
 }
 
 function renderCategoryList(){
@@ -2643,7 +2939,7 @@ function renderCategoryList(){
     const items = products.filter(p => p.cat === c.key).map(productCard).join('');
     const count = products.filter(p => p.cat === c.key).length;
     return `<div class="cat-item-wrap">
-      <div class="cat-item" onclick="this.closest('.cat-item-wrap').classList.toggle('open'); this.classList.toggle('open')">
+      <div class="cat-item" onclick="this.closest('.cat-item-wrap').classList.toggle('open'); this.classList.toggle('open'); if(typeof attachAllTilts === 'function') setTimeout(attachAllTilts, 50);">
         <div class="cat-ic" style="background:${c.bg}">${c.emoji}</div>
         <div class="cat-info"><h4>${c.name}</h4><p>${c.desc}</p></div>
         <div class="cat-count">${count} product${count === 1 ? '' : 's'}
@@ -2653,6 +2949,7 @@ function renderCategoryList(){
       <div class="cat-products">${items || '<p class="sub" style="padding:12px 4px;">No products in this category yet.</p>'}</div>
     </div>`;
   }).join('');
+  if(typeof attachAllTilts === 'function') attachAllTilts();
 }
 
 renderTrending();
@@ -2904,7 +3201,54 @@ const txnHTML = txns.map(t => `
 document.getElementById('txnList').innerHTML = txnHTML;
 document.getElementById('txnListProfile').innerHTML = txnHTML;
 
-// ---- Profile tab switching ----
+// ---- Profile tab switching & navigation helpers ----
+function openProfileTab(tabName){
+  showView('profile');
+  const btn = document.querySelector(`.pf-tab[data-tab="${tabName}"]`);
+  if(btn) btn.click();
+}
+
+function renderCustomerOrders(){
+  const wrap = document.getElementById('pfOrderHistoryList');
+  if(!wrap) return;
+  const userOrders = orders.filter(o => o.customerId === currentUserProfile.uid && !o.deleted);
+  if(userOrders.length === 0){
+    wrap.innerHTML = '<div class="dashed-empty">No orders yet — your purchases will appear here.</div>';
+    return;
+  }
+  wrap.innerHTML = userOrders.map(o => `
+    <div class="cust-row" style="margin-bottom:10px;">
+      <div class="cust-info">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h4 style="margin:0;">${o.item}</h4>
+          <span class="os-status-pill" style="font-size:10px; padding:2px 8px; ${o.status === 'Accepted' ? 'background:rgba(47,209,128,.15); color:var(--mint);' : ''}">${o.status}</span>
+        </div>
+        <p style="margin:4px 0 0; font-size:11.5px; color:var(--text-dim);">${o.id} · ${o.time}</p>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:var(--mono); font-weight:700; color:var(--coral-2); font-size:14px;">${fmt(o.total)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openFaqModal(){
+  const el = document.getElementById('faqOverlay');
+  if(el) el.hidden = false;
+}
+function closeFaqModal(){
+  const el = document.getElementById('faqOverlay');
+  if(el) el.hidden = true;
+}
+function openWhatsAppSupport(){
+  const cleanPhone = (supportSettings.whatsapp || '+91 90000 12345').replace(/[^0-9]/g, '');
+  window.open(`https://wa.me/${cleanPhone}`, '_blank');
+}
+function openEmailSupport(){
+  const email = supportSettings.email || 'support@giftly.app';
+  window.location.href = `mailto:${email}?subject=Giftly%20Support%20Request`;
+}
+
 document.querySelectorAll('.pf-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     if(btn.dataset.tab === 'admincontrol'){
@@ -2915,6 +3259,7 @@ document.querySelectorAll('.pf-tab').forEach(btn => {
     btn.classList.add('active');
     document.querySelectorAll('.pf-panel').forEach(p => p.hidden = true);
     document.getElementById('pf-' + btn.dataset.tab).hidden = false;
+    if(btn.dataset.tab === 'orders') renderCustomerOrders();
   });
 });
 
@@ -3014,6 +3359,7 @@ function showView(name){
   document.getElementById('topbarHi').textContent = titles[name][0];
   document.getElementById('topbarTitle').textContent = titles[name][1];
   if(typeof trackPageVisit === 'function') trackPageVisit(titles[name][1]);
+  if(typeof attachAllTilts === 'function') setTimeout(attachAllTilts, 50);
   window.scrollTo({top:0, behavior:'smooth'});
 }
 document.querySelectorAll('[data-view]').forEach(el => {
@@ -3213,28 +3559,39 @@ function showSuccess(msg){
 }
 
 // ---- 3D tilt effect for hero + product cards ----
-function attachTilt(selector, maxDeg){
+function attachTilt(selector, maxDeg = 6){
   document.querySelectorAll(selector).forEach(card => {
     if(card.dataset.tiltBound) return;
     card.dataset.tiltBound = '1';
+    card.style.transformStyle = 'preserve-3d';
     card.addEventListener('mousemove', e => {
       const r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
-      card.style.transform = `perspective(700px) rotateY(${px * maxDeg}deg) rotateX(${-py * maxDeg}deg) translateY(-2px)`;
+      card.style.transform = `perspective(800px) rotateY(${px * maxDeg}deg) rotateX(${-py * maxDeg}deg) translateY(-4px) scale(1.02)`;
     });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
   });
 }
-attachTilt('.hero-card', 6);
-attachTilt('.product', 5);
-attachTilt('.quick-item', 8);
-attachTilt('.manage-item', 8);
-attachTilt('.amt-opt', 6);
-attachTilt('.signup-card', 3);
-attachTilt('.adm-stat', 5);
-attachTilt('.lang-opt', 4);
-attachTilt('.balance-card', 3);
+function attachAllTilts(){
+  attachTilt('.hero-card', 7);
+  attachTilt('.product', 6);
+  attachTilt('.quick-item', 8);
+  attachTilt('.cat-item', 6);
+  attachTilt('.manage-item', 8);
+  attachTilt('.amt-opt', 6);
+  attachTilt('.signup-card', 4);
+  attachTilt('.adm-stat', 5);
+  attachTilt('.lang-opt', 4);
+  attachTilt('.balance-card', 4);
+  attachTilt('.adl-wrap', 3);
+  attachTilt('.reg-wrap', 3);
+  attachTilt('.wallet-chip', 5);
+  attachTilt('.wait-wrap', 5);
+}
+attachAllTilts();
 
 // ---- Device fingerprint (real client-side signal; NOT a substitute for server-side enforcement) ----
 function generateDeviceFingerprint(){
@@ -4222,6 +4579,7 @@ async function placeOrder(brand, itemName, price, gst = 0, platformFee = 0, tota
     deleted: false
   });
   renderOrdersAdmin();
+  if(typeof renderCustomerOrders === 'function') renderCustomerOrders();
 
   // Secure log: full profile + network metadata, admin-only
   const ip = await fetchPublicIp();
