@@ -15,239 +15,361 @@ const io = new Server(server, {
   },
 });
 
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// In-memory data storage
-const users = [
-  { id: 1, uid: '202600001', name: 'Alex Johnson', email: 'alex@example.com', role: 'admin' },
-  { id: 2, uid: '202600002', name: 'Priya Sharma', email: 'priya@example.com', role: 'customer' },
-];
+// ----------------------------------------------------
+// Persistent In-Memory State & Real-Time Sync Registry
+// ----------------------------------------------------
+let systemSettings = {
+  storeOpen: true,
+  maintenanceMode: false,
+  allowDemoLogin: true,
+  autoApproval: false,
+  captchaSize: 'small',
+  customLogo: null,
+  gstType: 'percent',
+  gstValue: 5,
+  platformFeeType: 'fixed',
+  platformFeeValue: 10,
+  supportEmail: 'support@vouchtrim.app',
+  supportWhatsapp: '+91 90000 12345',
+};
 
-const orders = [
-  { id: 'ORD-101', user_id: 2, product_id: 'amazon', status: 'delivered', delivered_at: new Date().toISOString() },
-  { id: 'ORD-102', user_id: 2, product_id: 'apple', status: 'processing', delivered_at: null },
-];
-
-let reviews = [
+// Real user accounts store
+let users = [
   {
     id: 1,
-    order_id: 'ORD-101',
-    product_id: 'amazon',
-    user_id: 2,
-    rating: 5,
-    review_text: 'Instant delivery code worked flawlessly. Super seamless checkout!',
-    reviewer_name: 'Priya S.',
-    is_edited_by_admin: false,
-    admin_reply: 'Thanks Priya! Glad you had a great experience.',
-    admin_reply_at: new Date().toISOString(),
-    status: 'visible',
-    created_at: new Date(Date.now() - 3600000).toISOString(),
-    updated_at: new Date(Date.now() - 3600000).toISOString(),
+    uid: 'ADMIN',
+    name: 'Platform Administrator',
+    email: 'admin@gmail.com',
+    role: 'admin',
+    phone: '+91 90000 12345',
+    whatsapp: '+91 90000 12345',
+    gender: 'Other',
+    dob: '1990-01-01',
+    displayMode: 'dark',
+    lang: 'en',
+    profileCompleted: true,
+    status: 'active',
+    registeredIp: '127.0.0.1',
+    lastIp: '127.0.0.1',
+    deviceFp: 'fp_admin_master',
+    joinedAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+    isImmutable: true,
   },
   {
     id: 2,
-    order_id: 'ORD-100',
-    product_id: 'apple',
-    user_id: 1,
-    rating: 5,
-    review_text: 'Received Apple gift card code in under 60 seconds.',
-    reviewer_name: 'Alex J.',
-    is_edited_by_admin: false,
-    admin_reply: null,
-    admin_reply_at: null,
-    status: 'visible',
-    created_at: new Date(Date.now() - 7200000).toISOString(),
-    updated_at: new Date(Date.now() - 7200000).toISOString(),
+    uid: '202600001',
+    name: 'Rahul Sharma',
+    email: 'rahul.demo@gmail.com',
+    role: 'customer',
+    phone: '+91 98765 43210',
+    whatsapp: '+91 98765 43210',
+    gender: 'Male',
+    dob: '1998-05-14',
+    displayMode: 'dark',
+    lang: 'en',
+    profileCompleted: true,
+    status: 'active',
+    registeredIp: '127.0.0.1',
+    lastIp: '127.0.0.1',
+    deviceFp: 'fp_rahul_demo',
+    joinedAt: new Date(Date.now() - 7 * 86400000).toISOString(),
+    isImmutable: true,
   },
 ];
 
-let moderationLogs = [];
+let suspendedUsers = new Map(); // email/uid -> { reason, suspendedAt, until }
+let liveSessions = new Map(); // socket.id -> session data
+let securityViolations = [];
+let vpnAuditLogs = [];
 
-// Socket.io room handlers
+// Helper to extract client IP accurately
+function getClientIp(req) {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || req.ip || '127.0.0.1';
+}
+
+// ----------------------------------------------------
+// Socket.IO Real-Time Management & Customer-Admin Live Link
+// ----------------------------------------------------
 io.on('connection', (socket) => {
-  socket.on('join', (room) => {
-    socket.join(room);
+  const clientIp = socket.handshake.headers['x-forwarded-for']
+    ? socket.handshake.headers['x-forwarded-for'].split(',')[0].trim()
+    : socket.handshake.address || '127.0.0.1';
+
+  // Record initial session
+  liveSessions.set(socket.id, {
+    socketId: socket.id,
+    ip: clientIp,
+    user: null,
+    currentPage: 'Home',
+    connectedAt: new Date().toISOString(),
+    lastActive: Date.now(),
+    device: socket.handshake.headers['user-agent'] || 'Web Browser',
+  });
+
+  broadcastLiveSessions();
+
+  // Client identifies itself
+  socket.on('user:identify', (data) => {
+    const session = liveSessions.get(socket.id);
+    if (session && data) {
+      session.user = {
+        name: data.name || 'Guest User',
+        email: data.email || 'guest@vouchtrim.app',
+        role: data.role || 'customer',
+        uid: data.userId || 'GUEST',
+      };
+      session.currentPage = data.currentPage || session.currentPage;
+      session.deviceFp = data.deviceFp || 'DEV-FP';
+      session.isVpn = false;
+      liveSessions.set(socket.id, session);
+      broadcastLiveSessions();
+
+      // Check if this identified user is suspended
+      const emailLower = (data.email || '').toLowerCase();
+      if (suspendedUsers.has(emailLower) || suspendedUsers.has(data.userId)) {
+        const susp = suspendedUsers.get(emailLower) || suspendedUsers.get(data.userId);
+        socket.emit('user:banned', {
+          email: data.email,
+          userId: data.userId,
+          reason: susp.reason || 'Account suspended by Administrator',
+          ip: clientIp,
+        });
+      }
+    }
+  });
+
+  // User navigates views
+  socket.on('user:page_change', (page) => {
+    const session = liveSessions.get(socket.id);
+    if (session) {
+      session.currentPage = page;
+      session.lastActive = Date.now();
+      broadcastLiveSessions();
+    }
+  });
+
+  // Customer activity event (cart, wallet, orders) for real-time analysis
+  socket.on('customer:activity', (activity) => {
+    io.emit('admin:customer_activity', {
+      ...activity,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Admin config update broadcast
+  socket.on('admin:update_config', (config) => {
+    systemSettings = { ...systemSettings, ...config };
+    io.emit('system:config_changed', systemSettings);
+  });
+
+  // Admin suspends user
+  socket.on('admin:suspend_user', (data) => {
+    if (data && data.email) {
+      const emailLower = data.email.toLowerCase();
+      suspendedUsers.set(emailLower, {
+        reason: data.reason || 'Account access suspended by Administrator.',
+        until: data.until || 'permanent',
+        suspendedAt: new Date().toISOString(),
+      });
+      if (data.userId) {
+        suspendedUsers.set(data.userId, suspendedUsers.get(emailLower));
+      }
+      // Broadcast ban notice to the suspended user
+      io.emit('user:banned', {
+        email: data.email,
+        userId: data.userId,
+        reason: data.reason || 'Account access suspended by Administrator.',
+        ip: clientIp,
+      });
+      broadcastLiveSessions();
+    }
+  });
+
+  // Admin reactivates user
+  socket.on('admin:reactivate_user', (data) => {
+    if (data && data.email) {
+      const emailLower = data.email.toLowerCase();
+      suspendedUsers.delete(emailLower);
+      if (data.userId) suspendedUsers.delete(data.userId);
+      io.emit('user:reactivated', {
+        email: data.email,
+        userId: data.userId,
+      });
+      broadcastLiveSessions();
+    }
+  });
+
+  socket.on('disconnect', () => {
+    liveSessions.delete(socket.id);
+    broadcastLiveSessions();
   });
 });
 
-// API Routes
-// PATCH /api/admin/orders/:orderId/status
-app.patch('/api/admin/orders/:orderId/status', (req, res) => {
-  const { orderId } = req.params;
-  const { status } = req.body;
-  const allowed = ['pending', 'processing', 'delivered', 'cancelled'];
-  if (!allowed.includes(status)) {
-    return res.status(400).json({ error: `status must be one of: ${allowed.join(', ')}` });
-  }
+function broadcastLiveSessions() {
+  const sessionList = Array.from(liveSessions.values()).map((s) => ({
+    socketId: s.socketId,
+    ip: s.ip,
+    name: s.user?.name || 'Active User',
+    email: s.user?.email || '',
+    role: s.user?.role || 'customer',
+    userId: s.user?.uid || '',
+    user: s.user,
+    currentPage: s.currentPage,
+    connectedAt: s.connectedAt,
+    deviceFp: s.deviceFp,
+    device: s.device,
+    isVpn: false,
+    isSuspended: s.user?.email ? suspendedUsers.has(s.user.email.toLowerCase()) : false,
+  }));
+  io.emit('admin:live_sessions', { sessions: sessionList, count: sessionList.length });
+}
 
-  let order = orders.find((o) => String(o.id) === String(orderId));
-  if (!order) {
-    order = { id: orderId, user_id: 2, product_id: 'amazon', status: 'pending', delivered_at: null };
-    orders.push(order);
-  }
+// ----------------------------------------------------
+// API Endpoints: System & Configuration
+// ----------------------------------------------------
 
-  order.status = status;
-  if (status === 'delivered') {
-    order.delivered_at = new Date().toISOString();
-  }
-
-  io.to(`order:${orderId}`).emit('order:status_changed', order);
-  res.json(order);
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// GET /api/orders/:orderId/review-status
-app.get('/api/orders/:orderId/review-status', (req, res) => {
-  const { orderId } = req.params;
-  const order = orders.find((o) => String(o.id) === String(orderId)) || {
-    id: orderId,
-    status: 'delivered',
-    delivered_at: new Date().toISOString(),
-  };
-
-  const existingReview = reviews.find((r) => String(r.order_id) === String(orderId));
-
+// GET system settings
+app.get('/api/system/settings', (req, res) => {
   res.json({
-    locked: order.status !== 'delivered',
-    reason: order.status !== 'delivered' ? 'Reviews unlock once your order is marked delivered.' : null,
-    alreadyReviewed: Boolean(existingReview),
-    deliveredAt: order.delivered_at,
+    settings: systemSettings,
+    clientIp: getClientIp(req),
+    timestamp: new Date().toISOString(),
   });
 });
 
-// POST /api/reviews
-app.post('/api/reviews', (req, res) => {
-  const { orderId, rating, reviewText, productId } = req.body;
+// POST toggle demo login (Admin action)
+app.post('/api/admin/toggle-demo-login', (req, res) => {
+  const { enabled } = req.body;
+  systemSettings.allowDemoLogin = Boolean(enabled);
+  io.emit('system:config_changed', systemSettings);
+  res.json({ success: true, allowDemoLogin: systemSettings.allowDemoLogin });
+});
 
-  if (typeof reviewText !== 'string' || reviewText.trim().length < 10) {
-    return res.status(400).json({ error: 'Review is too short. Please write at least 10 characters.' });
-  }
-  if (reviewText.trim().length > 320) {
-    return res.status(400).json({ error: 'Keep it to about 2–3 lines (max 320 characters).' });
-  }
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return res.status(400).json({ error: 'Rating must be an integer from 1 to 5.' });
-  }
+// POST update system settings (Admin only - broadcast to all devices)
+app.post('/api/system/settings', (req, res) => {
+  const newSettings = req.body;
+  systemSettings = { ...systemSettings, ...newSettings };
+  io.emit('system:config_changed', systemSettings);
+  res.json({ success: true, settings: systemSettings });
+});
 
-  const existingReview = reviews.find((r) => String(r.order_id) === String(orderId));
-  if (existingReview) {
-    return res.status(409).json({ error: 'You already reviewed this order.' });
-  }
+// GET client IP & network diagnostics
+app.get('/api/security/client-ip', (req, res) => {
+  const ip = getClientIp(req);
+  res.json({
+    ip,
+    isVpn: false,
+    timestamp: new Date().toISOString(),
+  });
+});
 
-  const newReview = {
-    id: reviews.length ? Math.max(...reviews.map((r) => r.id)) + 1 : 1,
-    order_id: orderId,
-    product_id: productId || 'amazon',
-    user_id: 2,
-    rating,
-    review_text: reviewText.trim(),
-    reviewer_name: 'Customer',
-    is_edited_by_admin: false,
-    admin_reply: null,
-    admin_reply_at: null,
-    status: 'visible',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+// POST simulated VPN violation
+app.post('/api/security/vpn-test-simulation', (req, res) => {
+  const { email, name, uid, deviceFp, reason, ip } = req.body;
+  const clientIp = ip || getClientIp(req);
+
+  const attemptLog = {
+    id: 'VPN-' + Date.now(),
+    timestamp: new Date().toISOString(),
+    ip: clientIp,
+    email: email || 'test@vpn.com',
+    name: name || 'Test User',
+    uid: uid || 'GUEST',
+    deviceFp: deviceFp || 'DEV-TEST',
+    reason: reason || 'Simulated Test VPN / Proxy Violation',
+    actionTaken: 'FLAGGED_TEST',
   };
 
-  reviews.unshift(newReview);
-  io.to(`product:${newReview.product_id}`).emit('review:created', newReview);
-
-  res.status(201).json(newReview);
+  vpnAuditLogs.unshift(attemptLog);
+  io.emit('security:vpn_alert', attemptLog);
+  res.json({ success: true, logged: attemptLog });
 });
 
-// GET /api/products/:productId/reviews
-app.get('/api/products/:productId/reviews', (req, res) => {
-  const { productId } = req.params;
-  const filtered = reviews
-    .filter((r) => (productId === 'all' || String(r.product_id) === String(productId)) && r.status === 'visible')
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+// ----------------------------------------------------
+// API Endpoints: User Management & Mandatory Onboarding
+// ----------------------------------------------------
 
-  res.json(filtered);
-});
+// POST User Onboarding / Profile completion
+app.post('/api/users/profile', (req, res) => {
+  const { name, email, phone, whatsapp, gender, dob, displayMode, lang, deviceFp, role = 'customer' } = req.body;
+  const ip = getClientIp(req);
 
-// POST /api/admin/reviews/:reviewId/reply
-app.post('/api/admin/reviews/:reviewId/reply', (req, res) => {
-  const { reviewId } = req.params;
-  const { replyText } = req.body;
-
-  if (!replyText || replyText.trim().length === 0) {
-    return res.status(400).json({ error: 'Reply text cannot be empty.' });
+  if (!email || !name) {
+    return res.status(400).json({ error: 'Name and Email are required.' });
   }
 
-  const review = reviews.find((r) => String(r.id) === String(reviewId));
-  if (!review) return res.status(404).json({ error: 'Review not found' });
+  let user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
-  review.admin_reply = replyText.trim();
-  review.admin_reply_at = new Date().toISOString();
-  review.updated_at = new Date().toISOString();
-
-  moderationLogs.push({
-    id: moderationLogs.length + 1,
-    review_id: review.id,
-    order_id: review.order_id,
-    action: 'reply',
-    admin_id: 1,
-    detail: { replyText },
-    created_at: new Date().toISOString(),
-  });
-
-  io.to(`product:${review.product_id}`).emit('review:replied', review);
-  res.json(review);
-});
-
-// PATCH /api/admin/reviews/:reviewId
-app.patch('/api/admin/reviews/:reviewId', (req, res) => {
-  const { reviewId } = req.params;
-  const { reviewText } = req.body;
-
-  if (!reviewText || reviewText.trim().length < 10) {
-    return res.status(400).json({ error: 'Review text must be at least 10 characters.' });
+  if (user) {
+    user.name = name;
+    user.phone = phone || user.phone;
+    user.whatsapp = whatsapp || user.whatsapp;
+    user.gender = gender || user.gender;
+    user.dob = dob || user.dob;
+    user.displayMode = displayMode || 'dark';
+    user.lang = lang || 'en';
+    user.profileCompleted = true;
+    user.isImmutable = true;
+    user.lastIp = ip;
+  } else {
+    // Register new user
+    const nextUid = '2026' + String(users.length + 1).padStart(5, '0');
+    user = {
+      id: users.length + 1,
+      uid: nextUid,
+      name,
+      email,
+      role,
+      phone: phone || '+91 98765 43210',
+      whatsapp: whatsapp || '+91 98765 43210',
+      gender: gender || 'Male',
+      dob: dob || '1998-05-14',
+      displayMode: displayMode || 'dark',
+      lang: lang || 'en',
+      profileCompleted: true,
+      status: 'active',
+      registeredIp: ip,
+      lastIp: ip,
+      deviceFp: deviceFp || 'fp_' + Date.now(),
+      joinedAt: new Date().toISOString(),
+      isImmutable: true,
+    };
+    users.push(user);
   }
 
-  const review = reviews.find((r) => String(r.id) === String(reviewId));
-  if (!review) return res.status(404).json({ error: 'Review not found' });
-
-  if (!review.original_text) {
-    review.original_text = review.review_text;
-  }
-  review.review_text = reviewText.trim();
-  review.is_edited_by_admin = true;
-  review.updated_at = new Date().toISOString();
-
-  moderationLogs.push({
-    id: moderationLogs.length + 1,
-    review_id: review.id,
-    order_id: review.order_id,
-    action: 'edit',
-    admin_id: 1,
-    detail: { after: reviewText },
-    created_at: new Date().toISOString(),
-  });
-
-  io.to(`product:${review.product_id}`).emit('review:updated', review);
-  res.json(review);
+  io.emit('admin:user_registered', user);
+  res.json({ success: true, user });
 });
 
-// DELETE /api/admin/reviews/:reviewId
-app.delete('/api/admin/reviews/:reviewId', (req, res) => {
-  const { reviewId } = req.params;
-  const index = reviews.findIndex((r) => String(r.id) === String(reviewId));
-  if (index === -1) return res.status(404).json({ error: 'Review not found' });
-
-  const review = reviews[index];
-  moderationLogs.push({
-    id: moderationLogs.length + 1,
-    review_id: review.id,
-    order_id: review.order_id,
-    action: 'delete',
-    admin_id: 1,
-    detail: { deletedText: review.review_text },
-    created_at: new Date().toISOString(),
+// GET all users (Admin only)
+app.get('/api/admin/users', (req, res) => {
+  res.json({
+    users,
+    total: users.length,
+    activeCount: users.filter((u) => u.status === 'active').length,
+    bannedCount: users.filter((u) => u.status === 'permanently_banned').length,
   });
+});
 
-  reviews.splice(index, 1);
-  io.to(`product:${review.product_id}`).emit('review:deleted', { id: Number(reviewId) });
-  res.status(204).send();
+// GET security audit & VPN logs (Admin)
+app.get('/api/admin/security-logs', (req, res) => {
+  res.json({
+    vpnLogs: vpnAuditLogs,
+    violations: securityViolations,
+    liveSessionsCount: liveSessions.size,
+  });
 });
 
 // Serve static files

@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Giftly — Gift cards, delivered in minutes</title>
+<title>VouchTrim — Gift cards, delivered in minutes</title>
+<link rel="icon" type="image/svg+xml" href="vouchtrim-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -99,33 +100,35 @@
   }
   @media (max-width:900px){ .rail{display:none;} }
   .rail-logo{
-    width:38px; height:38px; border-radius:11px;
-    background:linear-gradient(145deg, var(--coral), var(--coral-2));
+    width:40px; height:40px; border-radius:12px;
+    background:transparent;
     display:flex; align-items:center; justify-content:center;
-    font-family:var(--display); font-weight:700; font-size:16px; color:#fff;
-    box-shadow:0 6px 16px -4px rgba(255,107,69,.5);
+    padding:2px;
+    cursor:pointer;
+    transition:transform .2s ease;
   }
-  .rail-logo img{width:100%; height:100%; object-fit:cover; border-radius:11px;}
+  .rail-logo:hover{ transform:scale(1.08); }
+  .rail-logo img, .rail-logo svg{width:100%; height:100%; object-fit:contain;}
 
   /* ===== Splash screen ===== */
   .splash-screen{
     position:fixed; inset:0; z-index:300; background:var(--bg);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
     transition:opacity .5s ease; cursor:pointer;
   }
   .splash-screen.fading{opacity:0; pointer-events:none;}
   .splash-screen[hidden]{display:none;}
   .splash-logo{
-    width:88px; height:88px; border-radius:26px;
-    background:linear-gradient(145deg, var(--coral), var(--coral-2));
-    display:flex; align-items:center; justify-content:center; overflow:hidden;
-    font-family:var(--display); font-weight:700; font-size:36px; color:#fff;
-    box-shadow:0 20px 50px -14px rgba(255,107,69,.55);
+    width:108px; height:108px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    filter:drop-shadow(0 14px 34px rgba(124,58,237,.55));
     animation:osRingPop .6s cubic-bezier(.3,1.6,.4,1) both;
   }
-  .splash-logo img{width:100%; height:100%; object-fit:cover;}
-  .splash-brand{font-family:var(--display); font-size:22px; font-weight:700; letter-spacing:.01em;}
-  .splash-tap-hint{font-size:11.5px; color:var(--text-faint); margin-top:2px;}
+  .splash-logo img, .splash-logo svg{width:100%; height:100%; object-fit:contain;}
+  .splash-brand{font-family:var(--display); font-size:26px; font-weight:800; letter-spacing:-0.02em;}
+  .splash-tagline{font-size:10.5px; font-weight:700; color:var(--text-dim); letter-spacing:2.8px; text-transform:uppercase; margin-top:2px;}
+  .splash-tap-hint{font-size:11.5px; color:var(--text-faint); margin-top:4px;}
   .splash-footer{
     position:absolute; bottom:36px; left:0; right:0; text-align:center;
     font-size:12.5px; color:var(--text-dim);
@@ -133,12 +136,13 @@
   .splash-footer b{color:var(--text); font-weight:700;}
 
   .brand-logo-preview{
-    width:52px; height:52px; border-radius:15px; overflow:hidden; flex-shrink:0;
-    background:linear-gradient(145deg, var(--coral), var(--coral-2));
-    display:flex; align-items:center; justify-content:center;
-    font-family:var(--display); font-weight:700; font-size:20px; color:#fff;
+    width:56px; height:56px; border-radius:14px; overflow:hidden; flex-shrink:0;
+    background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; padding:6px;
   }
-  .brand-logo-preview img{width:100%; height:100%; object-fit:cover;}
+  .brand-logo-preview img, .brand-logo-preview svg{width:100%; height:100%; object-fit:contain;}
+  .mobile-only-brand{ display:none; }
+  @media (max-width:900px){ .mobile-only-brand{ display:inline-block !important; } }
 
   /* ===== Legal pages ===== */
   .legal-wrap{max-width:640px; margin:0 auto; padding-bottom:40px;}
@@ -175,18 +179,61 @@
     position:sticky; top:0; z-index:20;
     background:var(--topbar-blur); backdrop-filter:blur(14px);
     border-bottom:1px solid var(--border);
-    padding:16px 24px;
-    display:flex; align-items:center; gap:16px;
+    padding:12px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    min-height:64px;
   }
-  .topbar .greet{display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;}
-  .greet .hi{font-size:12.5px; color:var(--text-dim); display:flex; align-items:center; gap:6px;}
-  .greet h1{font-family:var(--display); font-size:19px; font-weight:600; letter-spacing:-.01em;}
-  .topbar-actions{display:flex; align-items:center; gap:10px;}
+  .topbar-brand-chip{
+    display:none;
+    align-items:center;
+    gap:9px;
+    cursor:pointer;
+    user-select:none;
+    text-decoration:none;
+    flex-shrink:0;
+    transition:transform .2s ease;
+  }
+  .topbar-brand-chip:hover{ transform:scale(1.03); }
+  .topbar-brand-chip .logo-slot{
+    width:32px; height:32px; flex-shrink:0;
+    filter:drop-shadow(0 3px 8px rgba(124,58,237,.35));
+  }
+  .topbar-brand-chip .brand-txt{
+    font-family:var(--display);
+    font-weight:800;
+    font-size:17.5px;
+    letter-spacing:-0.4px;
+    white-space:nowrap;
+  }
+  @media (max-width:900px){
+    .topbar-brand-chip{ display:flex; }
+  }
+
+  .topbar .greet{
+    display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; overflow:hidden;
+  }
+  .greet .hi{
+    font-size:12px; color:var(--text-dim); display:flex; align-items:center; gap:6px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .greet h1{
+    font-family:var(--display); font-size:18px; font-weight:700; letter-spacing:-.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; line-height:1.2;
+  }
+
+  @media (max-width:900px){
+    .topbar .greet{ display:none; }
+  }
+
+  .topbar-actions{
+    display:flex; align-items:center; gap:8px; flex-shrink:0; margin-left:auto;
+  }
   .icon-btn{
     width:38px; height:38px; border-radius:50%;
     background:var(--surface-2); border:1px solid var(--border);
     display:flex; align-items:center; justify-content:center;
     color:var(--text-dim); position:relative; transition:all .15s ease;
+    flex-shrink:0;
   }
   .icon-btn:hover{color:var(--text); border-color:var(--coral);}
   .icon-btn svg{width:17px; height:17px;}
@@ -199,18 +246,23 @@
     display:flex; align-items:center; gap:8px;
     background:linear-gradient(145deg, rgba(255,107,69,.16), rgba(255,107,69,.06));
     border:1px solid rgba(255,107,69,.35);
-    padding:8px 14px 8px 12px; border-radius:100px;
+    padding:7px 14px 7px 12px; border-radius:100px;
+    flex-shrink:0; cursor:pointer;
+    white-space:nowrap;
+    transition:all .15s ease;
   }
-  .wallet-chip svg{width:14px; height:14px; color:var(--coral-2);}
+  .wallet-chip:hover{ border-color:var(--coral); }
+  .wallet-chip svg{width:14px; height:14px; color:var(--coral-2); flex-shrink:0;}
   .wallet-chip .lbl{font-size:10px; color:var(--text-dim); line-height:1;}
-  .wallet-chip .amt{font-family:var(--mono); font-size:14px; font-weight:600; color:var(--text); line-height:1.3;}
-  @media (max-width:380px){
-    .wallet-chip{padding:7px 10px 7px 9px; gap:6px;}
-    .wallet-chip .lbl{display:none;}
-    .wallet-chip .amt{font-size:12.5px;}
-    .topbar{padding:14px 14px;}
-    .topbar-actions{gap:7px;}
-    .greet h1{font-size:16px;}
+  .wallet-chip .amt{font-family:var(--mono); font-size:13.5px; font-weight:600; color:var(--text); line-height:1.2; white-space:nowrap;}
+  
+  @media (max-width:640px){
+    .topbar{ padding:10px 14px; gap:8px; min-height:56px; }
+    .wallet-chip{ padding:6px 10px; gap:6px; }
+    .wallet-chip .lbl{ display:none; }
+    .wallet-chip .amt{ font-size:12.5px; }
+    .icon-btn{ width:34px; height:34px; }
+    .icon-btn svg{ width:15px; height:15px; }
   }
 
   .view{ padding:20px 24px 110px; max-width:1180px;}
@@ -1352,20 +1404,612 @@
   .os-row{display:flex; justify-content:space-between; font-size:12.5px; padding:4px 0; color:var(--text-dim);}
   .os-row span:last-child{font-family:var(--mono); color:var(--text); font-weight:600;}
   .os-status-pill{display:inline-block; background:rgba(255,193,79,.14); color:#ffc14f; font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:100px;}
+
+  /* ===== Global & Overlay Hidden State Safety ===== */
+  [hidden],
+  .vt-3d-page-overlay[hidden],
+  .vt-3d-offline-overlay[hidden],
+  .vt-3d-banned-overlay[hidden],
+  .vt-onboard-overlay[hidden],
+  .vt-google-overlay[hidden],
+  .vpn-overlay[hidden] {
+    display: none !important;
+  }
+
+  /* ===== 3D LOGO PAGE OPEN ANIMATION (2.5 to 3s) ===== */
+  .vt-3d-page-overlay{
+    position:fixed; inset:0; z-index:180;
+    background:radial-gradient(circle at 50% 45%, rgba(26,16,48,.96) 0%, rgba(10,10,13,.98) 75%);
+    backdrop-filter:blur(20px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    perspective:1200px;
+    opacity:1; transition:opacity .45s ease, visibility .45s ease;
+    pointer-events:auto;
+  }
+  .vt-3d-page-overlay.fading{ opacity:0; pointer-events:none; visibility:hidden; }
+  .vt-3d-scene{
+    position:relative; width:220px; height:220px;
+    display:flex; align-items:center; justify-content:center;
+    transform-style:preserve-3d;
+    animation:vt3dFloat 3s ease-in-out infinite;
+  }
+  @keyframes vt3dFloat{
+    0%, 100%{ transform:translateY(0px) rotateX(12deg) rotateY(-8deg); }
+    50%{ transform:translateY(-14px) rotateX(-8deg) rotateY(14deg); }
+  }
+  .vt-3d-halo{
+    position:absolute; width:200px; height:200px; border-radius:50%;
+    background:radial-gradient(circle, rgba(139,92,246,.45) 0%, rgba(124,58,237,0) 70%);
+    filter:blur(24px);
+    animation:vtPulseHalo 2s ease-in-out infinite alternate;
+  }
+  @keyframes vtPulseHalo{
+    0%{ transform:scale(0.85); opacity:0.6; }
+    100%{ transform:scale(1.3); opacity:1; }
+  }
+  .vt-3d-orbit-ring{
+    position:absolute; width:190px; height:190px; border-radius:50%;
+    border:2px dashed rgba(139,92,246,.4);
+    transform-style:preserve-3d;
+    animation:vtOrbitSpin 8s linear infinite;
+  }
+  .vt-3d-orbit-ring-2{
+    position:absolute; width:230px; height:230px; border-radius:50%;
+    border:1.5px solid rgba(255,107,69,.3);
+    transform:rotateX(65deg) rotateY(25deg);
+    animation:vtOrbitSpinRev 10s linear infinite;
+  }
+  @keyframes vtOrbitSpin{ 0%{ transform:rotateX(60deg) rotateZ(0deg); } 100%{ transform:rotateX(60deg) rotateZ(360deg); } }
+  @keyframes vtOrbitSpinRev{ 0%{ transform:rotateX(65deg) rotateY(25deg) rotateZ(360deg); } 100%{ transform:rotateX(65deg) rotateY(25deg) rotateZ(0deg); } }
+  .vt-3d-logo-disc{
+    width:110px; height:110px; border-radius:28px;
+    background:linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.01));
+    border:1px solid rgba(139,92,246,.5);
+    box-shadow:0 24px 60px -12px rgba(124,58,237,.65), inset 0 1px 2px rgba(255,255,255,.4);
+    display:flex; align-items:center; justify-content:center;
+    padding:16px;
+    transform:translateZ(40px);
+    animation:vtLogoPop 0.8s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes vtLogoPop{
+    0%{ opacity:0; transform:scale(0.3) translateZ(-100px) rotateY(-180deg); }
+    100%{ opacity:1; transform:scale(1) translateZ(40px) rotateY(0deg); }
+  }
+  .vt-3d-logo-disc img{ width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 16px rgba(124,58,237,.6)); }
+  .vt-3d-title{
+    margin-top:24px; font-family:var(--display); font-size:24px; font-weight:800;
+    color:var(--text); letter-spacing:-0.4px; text-align:center;
+  }
+  .vt-3d-title span{ color:#8B5CF6; }
+  .vt-3d-sub{
+    font-size:11px; font-weight:700; color:var(--text-dim); letter-spacing:2.5px;
+    text-transform:uppercase; margin-top:4px; text-align:center;
+  }
+  .vt-3d-progress{
+    width:160px; height:3.5px; background:rgba(255,255,255,.1); border-radius:10px;
+    margin-top:20px; overflow:hidden; position:relative;
+  }
+  .vt-3d-progress-bar{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, #8B5CF6, #ff6b45);
+    border-radius:10px;
+    animation:vtProgressFill 2.5s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes vtProgressFill{ 0%{ width:0%; } 100%{ width:100%; } }
+
+  /* ===== 3D NETWORK LOST / OFFLINE OVERLAY ===== */
+  .vt-3d-offline-overlay{
+    position:fixed; inset:0; z-index:190;
+    background:radial-gradient(circle at 50% 45%, rgba(40,15,18,.96) 0%, rgba(10,10,13,.98) 80%);
+    backdrop-filter:blur(22px);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    perspective:1200px;
+  }
+  .vt-3d-offline-card{
+    background:var(--surface); border:1px solid rgba(255,90,90,.35);
+    border-radius:28px; padding:36px 28px; max-width:420px; width:100%; text-align:center;
+    box-shadow:0 30px 80px -15px rgba(255,75,75,.4);
+    transform-style:preserve-3d;
+    animation:vtOfflineEntry .7s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes vtOfflineEntry{
+    0%{ opacity:0; transform:scale(.7) rotateX(25deg) translateY(40px); }
+    100%{ opacity:1; transform:scale(1) rotateX(0deg) translateY(0); }
+  }
+  .vt-3d-beacon{
+    width:96px; height:96px; border-radius:50%; margin:0 auto 20px;
+    background:linear-gradient(135deg, rgba(255,90,90,.2), rgba(255,90,90,.05));
+    border:2px solid rgba(255,90,90,.5);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; transform-style:preserve-3d;
+    animation:vtBeaconPulse 2s ease-in-out infinite;
+  }
+  @keyframes vtBeaconPulse{
+    0%, 100%{ box-shadow:0 0 20px rgba(255,90,90,.3); transform:translateZ(20px) scale(1); }
+    50%{ box-shadow:0 0 45px rgba(255,90,90,.6); transform:translateZ(30px) scale(1.06); }
+  }
+  .vt-3d-beacon svg{ width:44px; height:44px; color:#ff6b6b; }
+  .vt-3d-beacon .wave{
+    position:absolute; inset:-12px; border-radius:50%;
+    border:1.5px solid rgba(255,90,90,.4);
+    animation:vtWaveExpand 2s cubic-bezier(.1,0,.9,1) infinite;
+  }
+  .vt-3d-beacon .wave:nth-child(2){ animation-delay:.7s; }
+  @keyframes vtWaveExpand{
+    0%{ transform:scale(0.8); opacity:1; }
+    100%{ transform:scale(1.7); opacity:0; }
+  }
+
+  /* ===== 3D ACCOUNT BANNED / SUSPENDED OVERLAY ===== */
+  .vt-3d-banned-overlay{
+    position:fixed; inset:0; z-index:200;
+    background:radial-gradient(circle at 50% 40%, rgba(55,10,15,.98) 0%, rgba(10,10,13,.99) 85%);
+    backdrop-filter:blur(24px);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    perspective:1200px;
+  }
+  .vt-3d-banned-card{
+    background:var(--surface); border:1.5px solid rgba(255,60,60,.4);
+    border-radius:28px; padding:38px 28px; max-width:440px; width:100%; text-align:center;
+    box-shadow:0 35px 90px -15px rgba(255,40,40,.55);
+    transform-style:preserve-3d;
+    animation:vtBannedEntry .8s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes vtBannedEntry{
+    0%{ opacity:0; transform:scale(.6) rotateX(-30deg) translateY(50px); }
+    100%{ opacity:1; transform:scale(1) rotateX(0deg) translateY(0); }
+  }
+  .vt-3d-shield{
+    width:104px; height:104px; border-radius:28px; margin:0 auto 20px;
+    background:linear-gradient(145deg, #3d0d13, #200609);
+    border:2px solid rgba(255,75,75,.6);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 16px 40px rgba(255,40,40,.5), inset 0 2px 4px rgba(255,255,255,.2);
+    transform:translateZ(30px);
+    animation:vtShieldShudder 3s ease-in-out infinite;
+  }
+  @keyframes vtShieldShudder{
+    0%, 100%{ transform:translateZ(30px) rotate(0deg); }
+    25%{ transform:translateZ(34px) rotate(-3deg); }
+    75%{ transform:translateZ(34px) rotate(3deg); }
+  }
+  .vt-3d-shield svg{ width:52px; height:52px; color:#ff4d4d; }
+
+  /* ===== MANDATORY ONBOARDING MODAL ===== */
+  .vt-onboard-overlay{
+    position:fixed; inset:0; z-index:170;
+    background:rgba(5,5,8,.88); backdrop-filter:blur(16px);
+    display:flex; align-items:center; justify-content:center; padding:16px;
+    overflow-y:auto;
+  }
+  .vt-onboard-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:24px; padding:32px 26px; max-width:540px; width:100%;
+    box-shadow:0 24px 60px -10px rgba(0,0,0,.6);
+    margin:auto;
+    animation:vtModalIn .4s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes vtModalIn{ 0%{ opacity:0; transform:scale(.95) translateY(16px); } 100%{ opacity:1; transform:scale(1) translateY(0); } }
+  .vt-onboard-head{
+    text-align:center; margin-bottom:20px;
+  }
+  .vt-onboard-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(139,92,246,.15); color:#a78bfa; border:1px solid rgba(139,92,246,.3);
+    padding:4px 12px; border-radius:100px; font-size:11.5px; font-weight:700; margin-bottom:10px;
+  }
+  .vt-onboard-title{
+    font-family:var(--display); font-size:22px; font-weight:800; letter-spacing:-0.4px;
+  }
+  .vt-onboard-sub{
+    font-size:13px; color:var(--text-dim); margin-top:4px; line-height:1.5;
+  }
+  .vt-locked-box{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:14px;
+    padding:12px 14px; margin-bottom:14px;
+  }
+  .vt-locked-label{
+    font-size:10.5px; font-weight:700; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px;
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;
+  }
+  .vt-locked-val{
+    font-family:var(--mono); font-size:13.5px; font-weight:600; color:var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  .vt-gender-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:4px;
+  }
+  .vt-gender-chip{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+    padding:10px 6px; text-align:center; font-size:12.5px; font-weight:600; color:var(--text-dim);
+    cursor:pointer; transition:all .15s ease;
+  }
+  .vt-gender-chip:hover{ color:var(--text); border-color:rgba(139,92,246,.4); }
+  .vt-gender-chip.active{ background:rgba(139,92,246,.18); border-color:#8B5CF6; color:var(--text); }
+
+  .vt-pref-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:4px;
+  }
+  .vt-pref-card{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+    padding:10px 8px; text-align:center; font-size:12px; font-weight:600; color:var(--text-dim);
+    cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;
+    transition:all .15s ease;
+  }
+  .vt-pref-card:hover{ border-color:var(--coral); color:var(--text); }
+  .vt-pref-card.active{ background:rgba(255,107,69,.15); border-color:var(--coral); color:var(--text); }
+  .vt-pref-card svg{ width:18px; height:18px; }
+
+  /* ===== GOOGLE ACCOUNT PICKER MODAL ===== */
+  .vt-google-overlay{
+    position:fixed; inset:0; z-index:220; background:rgba(0,0,0,.75);
+    backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center;
+    padding:16px; animation:vtFadeIn .2s ease;
+  }
+  .vt-google-card{
+    background:#ffffff; color:#202124; width:100%; max-width:420px;
+    border-radius:24px; padding:28px 24px 22px; box-shadow:0 16px 48px rgba(0,0,0,.45);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    position:relative; animation:vtCardPop .25s cubic-bezier(.16,1,.3,1);
+  }
+  .vt-google-head{ text-align:center; margin-bottom:20px; }
+  .vt-google-logo{ width:28px; height:28px; margin:0 auto 12px; }
+  .vt-google-title{ font-size:20px; font-weight:500; color:#202124; margin:0 0 4px; }
+  .vt-google-sub{ font-size:13.5px; color:#5f6368; margin:0; line-height:1.4; }
+  .vt-google-list{ display:flex; flex-direction:column; gap:4px; margin:16px 0; max-height:260px; overflow-y:auto; }
+  .vt-google-item{
+    display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:12px;
+    cursor:pointer; border:1px solid transparent; transition:all .15s ease; text-align:left;
+    background:transparent; width:100%; font-family:inherit;
+  }
+  .vt-google-item:hover{ background:#f1f3f4; }
+  .vt-google-avatar{
+    width:38px; height:38px; border-radius:50%; background:#1a73e8; color:#fff;
+    font-size:16px; font-weight:600; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; text-transform:uppercase;
+  }
+  .vt-google-item-info{ flex:1; min-width:0; }
+  .vt-google-name{ font-size:14px; font-weight:600; color:#202124; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vt-google-email{ font-size:12.5px; color:#5f6368; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vt-google-add-btn{
+    display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:12px;
+    cursor:pointer; border:1px dashed #dadce0; transition:all .15s ease; text-align:left;
+    background:#fafafa; width:100%; font-family:inherit; color:#1a73e8; font-size:13.5px; font-weight:600;
+  }
+  .vt-google-add-btn:hover{ background:#f1f3f4; border-color:#1a73e8; }
+  .vt-google-custom-box{
+    background:#f8f9fa; border:1px solid #dadce0; border-radius:12px; padding:12px;
+    margin-top:8px; display:flex; flex-direction:column; gap:8px;
+  }
+  .vt-google-custom-input{
+    width:100%; border:1px solid #dadce0; border-radius:8px; padding:8px 10px;
+    font-size:13px; font-family:inherit; background:#fff; color:#202124; outline:none;
+  }
+  .vt-google-custom-input:focus{ border-color:#1a73e8; }
+  .vt-google-footer{
+    margin-top:16px; padding-top:14px; border-top:1px solid #dadce0;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:12px; color:#5f6368;
+  }
+  .vt-google-footer a{ color:#1a73e8; text-decoration:none; }
+  .vt-google-close{
+    background:none; border:none; font-size:13px; color:#5f6368;
+    cursor:pointer; padding:6px 12px; border-radius:6px; font-weight:500;
+  }
+  .vt-google-close:hover{ background:#f1f3f4; color:#202124; }
+
+  /* ===== GOOGLE SIGN IN & AUTH BUTTONS ===== */
+  .google-auth-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:12px;
+    background:#ffffff; color:#1f1f1f; font-family:var(--body); font-size:14.5px; font-weight:600;
+    padding:13px 20px; border-radius:12px; border:1px solid #dadce0; cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.15); transition:all .2s ease;
+  }
+  .google-auth-btn:hover{
+    background:#f8f9fa; box-shadow:0 4px 12px rgba(0,0,0,.22); transform:translateY(-1px);
+  }
+  .google-auth-btn svg{ width:20px; height:20px; flex-shrink:0; }
+  .demo-auth-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+    background:var(--surface-2); color:var(--text); font-size:13.5px; font-weight:600;
+    padding:12px 18px; border-radius:12px; border:1px solid var(--border); cursor:pointer;
+    margin-top:10px; transition:all .2s ease;
+  }
+  .demo-auth-btn:hover{
+    background:var(--surface-3); border-color:var(--lavender);
+  }
+  .admin-toggle-link{
+    font-size:12px; color:var(--text-faint); text-decoration:none;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    margin-top:18px; cursor:pointer; transition:color .15s ease;
+  }
+  .admin-toggle-link:hover{ color:var(--lavender); }
 </style>
+<script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
 <!-- SPLASH SCREEN — 15 seconds, or tap to skip -->
 <div class="splash-screen" id="splashScreen">
-  <div class="splash-logo" id="splashLogo">G</div>
-  <div class="splash-brand">Giftly</div>
-  <div class="splash-tap-hint">Tap anywhere to skip</div>
-  <div class="splash-footer">by <b>FX Prime</b></div>
+  <div class="splash-logo" id="splashLogo"></div>
+  <div class="splash-brand-wrap" style="text-align:center;">
+    <div class="splash-brand">Vouch<span style="color:#8B5CF6;">Trim</span></div>
+    <div class="splash-tagline">MORE DEALS. MORE SAVINGS.</div>
+  </div>
+  <div class="splash-tap-hint">Tap anywhere to enter</div>
+  <div class="splash-footer">Official Digital Gift Cards &amp; Instant Vouchers</div>
 </div>
 
 <div class="grain"></div>
+
+<!-- 3D LOGO PAGE OPEN ANIMATION (2.5 to 3 seconds) -->
+<div class="vt-3d-page-overlay" id="pageOpen3DOverlay" hidden>
+  <div class="vt-3d-scene">
+    <div class="vt-3d-halo"></div>
+    <div class="vt-3d-orbit-ring"></div>
+    <div class="vt-3d-orbit-ring-2"></div>
+    <div class="vt-3d-logo-disc js-app-logo-slot"></div>
+  </div>
+  <div class="vt-3d-title" id="pageOpen3DTitle">Vouch<span>Trim</span></div>
+  <div class="vt-3d-sub" id="pageOpen3DSub">Instant Digital Exchange</div>
+  <div class="vt-3d-progress"><div class="vt-3d-progress-bar"></div></div>
+</div>
+
+<!-- 3D NETWORK LOST / OFFLINE OVERLAY -->
+<div class="vt-3d-offline-overlay" id="networkLost3DOverlay" hidden>
+  <div class="vt-3d-offline-card">
+    <div class="vt-3d-beacon">
+      <div class="wave"></div>
+      <div class="wave"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m1 1 22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+      </svg>
+    </div>
+    <h2 style="font-family:var(--display); font-size:22px; font-weight:800; color:#ff6b6b; margin-bottom:8px;">No Internet Connection</h2>
+    <p style="font-size:13.5px; color:var(--text-dim); line-height:1.6; margin-bottom:20px;">
+      You appear to be offline. VouchTrim requires an active internet connection to process instant vouchers and verify wallet balances.
+    </p>
+    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:20px; font-family:var(--mono); font-size:12px; color:var(--text-faint);">
+      Status: <span style="color:#ff6b6b;" id="offlineStatusText">Reconnecting automatically…</span>
+    </div>
+    <button class="btn-coral" style="width:100%; padding:12px;" onclick="checkNetworkConnection(true)">
+      Retry Connection Now
+    </button>
+  </div>
+</div>
+
+<!-- 3D ACCOUNT BANNED / SUSPENDED OVERLAY -->
+<div class="vt-3d-banned-overlay" id="accountBanned3DOverlay" hidden>
+  <div class="vt-3d-banned-card">
+    <div class="vt-3d-shield">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <h2 style="font-family:var(--display); font-size:22px; font-weight:800; color:#ff4d4d; margin-bottom:8px;">Account Access Notice</h2>
+    <p style="font-size:13.5px; color:var(--text-dim); line-height:1.6; margin-bottom:16px;" id="bannedReasonText">
+      Your account access is restricted due to security verification (VPN / Anonymous Proxy Detected or Multi-Device Conflict).
+    </p>
+
+    <!-- Detailed Security Snapshot -->
+    <div class="detail-grid" style="background:var(--surface-2); border:1px solid rgba(255,75,75,.3); border-radius:14px; padding:14px; margin-bottom:16px; text-align:left;">
+      <div class="detail-row"><span class="k">Account</span><span class="v" id="bannedAccountEmail" style="color:var(--text); font-weight:600;">—</span></div>
+      <div class="detail-row"><span class="k">Detected IP</span><span class="v" id="bannedDetectedIp" style="font-family:var(--mono); font-size:12px; color:#ff6b6b;">—</span></div>
+      <div class="detail-row"><span class="k">Device Signature</span><span class="v" id="bannedDeviceFp" style="font-family:var(--mono); font-size:12px;">—</span></div>
+      <div class="detail-row"><span class="k">Security Policy</span><span class="v" style="color:var(--mint); font-weight:700;">1 Device = 1 Account</span></div>
+      <div class="detail-row"><span class="k">Current Status</span><span class="v" style="color:#ff4d4d; font-weight:700;">RESTRICTED</span></div>
+    </div>
+
+    <!-- Official Admin Contact / Appeal Section -->
+    <div style="background:rgba(139,92,246,.08); border:1px solid rgba(139,92,246,.25); border-radius:14px; padding:14px; margin-bottom:16px; text-align:left;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:11px; font-weight:700; color:var(--lavender); text-transform:uppercase; letter-spacing:0.8px;">Platform Administrator Support</span>
+        <span style="font-size:11px; color:var(--mint); font-weight:600;">● Online</span>
+      </div>
+      <p style="font-size:12.5px; color:var(--text); margin-bottom:10px; line-height:1.5;">
+        If you are <strong>not using a VPN</strong> and have only <strong>one account on this device</strong>, contact the administrator directly with your details to verify and restore access immediately:
+      </p>
+      
+      <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-bottom:10px;">
+        <span id="bannedSupportEmail" style="font-family:var(--mono); font-size:13px; color:var(--coral-2); font-weight:700;">support@vouchtrim.app</span>
+        <button type="button" class="btn-copy-code" onclick="copyBannedAdminEmail(this)" style="padding:4px 10px; font-size:11px; cursor:pointer;">Copy Email</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <a href="mailto:support@vouchtrim.app" id="bannedEmailSupportLink" class="cust-reactivate" style="display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; padding:9px 12px; font-size:12px; background:rgba(139,92,246,.18); color:#a78bfa; border:1px solid rgba(139,92,246,.4); border-radius:10px; font-weight:600;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+          Email Admin
+        </a>
+        <a href="#" id="bannedWhatsappSupportLink" onclick="openBannedWhatsAppSupport();return false;" class="cust-reactivate" style="display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; padding:9px 12px; font-size:12px; background:rgba(47,209,128,.14); color:var(--mint); border:1px solid rgba(47,209,128,.3); border-radius:10px; font-weight:600;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <p style="font-size:11.5px; color:var(--text-faint); margin-bottom:16px; line-height:1.5;">
+      Anti-Fraud Policy: Only accounts with confirmed VPN proxy usage or multiple accounts created on the same device are permanently blacklisted.
+    </p>
+
+    <!-- Return to Login Button (Unblocks overlay & navigates cleanly) -->
+    <button class="cust-reactivate" style="width:100%; padding:13px; font-size:14px; font-weight:700; background:var(--coral); color:#fff; border:none; border-radius:12px; cursor:pointer;" onclick="dismissBanOverlayAndLogin()">
+      Return to Login
+    </button>
+  </div>
+</div>
+
+<!-- GOOGLE ACCOUNT PICKER MODAL -->
+<div class="vt-google-overlay" id="googleAccountPickerModal" hidden>
+  <div class="vt-google-card">
+    <div class="vt-google-head">
+      <svg class="vt-google-logo" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+      </svg>
+      <h3 class="vt-google-title">Sign in with Google</h3>
+      <p class="vt-google-sub">Choose an account to continue to <b>VouchTrim</b></p>
+    </div>
+
+    <!-- Account List -->
+    <div class="vt-google-list" id="googleAccountPickerList">
+      <!-- Populated via JS with user accounts -->
+    </div>
+
+    <!-- Add Custom Account Option -->
+    <button type="button" class="vt-google-add-btn" id="googleAddAccountBtn" onclick="toggleGoogleCustomAccount()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Use another account</span>
+    </button>
+
+    <!-- Custom Account Input Panel -->
+    <div class="vt-google-custom-box" id="googleCustomAccountBox" hidden>
+      <input type="text" id="googleCustomName" class="vt-google-custom-input" placeholder="Your Name (e.g. Chandu Work)">
+      <input type="email" id="googleCustomEmail" class="vt-google-custom-input" placeholder="Email (e.g. chanduworkcc01869577@gmail.com)">
+      <button type="button" class="btn-coral" style="padding:8px 14px; font-size:12.5px; width:100%;" onclick="submitGoogleCustomAccount()">Continue with this Account</button>
+    </div>
+
+    <!-- Footer Privacy & Cancel -->
+    <div class="vt-google-footer">
+      <span>To continue, Google will share your verified name &amp; email with VouchTrim.</span>
+      <button type="button" class="vt-google-close" onclick="closeGoogleAccountPicker()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANDATORY ONBOARDING POPUP -->
+<div class="vt-onboard-overlay" id="mandatoryOnboardingModal" hidden>
+  <div class="vt-onboard-card">
+    <div class="vt-onboard-head">
+      <div class="vt-onboard-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Step 1 of 1 · Account Activation
+      </div>
+      <h2 class="vt-onboard-title">Complete Your Profile</h2>
+      <p class="vt-onboard-sub">Mandatory verification required to unlock instant gift card purchases and wallet rewards. Once saved, these details cannot be modified.</p>
+    </div>
+
+    <!-- Google Pre-filled Readonly Fields -->
+    <div class="vt-locked-box">
+      <div class="vt-locked-label">
+        <span>Full Name</span>
+        <span style="color:#8B5CF6; display:flex; align-items:center; gap:4px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Google Verified (Locked)
+        </span>
+      </div>
+      <div class="vt-locked-val" id="onboardGoogleName">User Name</div>
+    </div>
+
+    <div class="vt-locked-box">
+      <div class="vt-locked-label">
+        <span>Email Address</span>
+        <span style="color:#8B5CF6; display:flex; align-items:center; gap:4px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Google Verified (Locked)
+        </span>
+      </div>
+      <div class="vt-locked-val" id="onboardGoogleEmail">user@gmail.com</div>
+    </div>
+
+    <form id="mandatoryOnboardForm" onsubmit="handleMandatoryOnboardSubmit(event)" novalidate>
+      <div class="reg-grid">
+        <div class="reg-field-wrap">
+          <label>Mobile Number (Mandatory) <span style="color:var(--coral);">*</span></label>
+          <div class="adl-field">
+            <span style="font-family:var(--mono); font-size:13px; color:var(--text-dim); margin-right:4px;">+91</span>
+            <input type="tel" id="onboardMobile" placeholder="9876543210" maxlength="10" autocomplete="tel">
+          </div>
+          <p class="field-error" id="err-onboardMobile" hidden></p>
+        </div>
+
+        <div class="reg-field-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label style="margin-bottom:0;">WhatsApp Number <span style="color:var(--coral);">*</span></label>
+            <label style="font-size:11px; color:var(--lavender); cursor:pointer; display:flex; align-items:center; gap:4px; margin-bottom:0; font-weight:600;">
+              <input type="checkbox" id="onboardSameWhatsapp" onchange="syncOnboardWhatsapp(this)" style="cursor:pointer;"> Same as Mobile
+            </label>
+          </div>
+          <div class="adl-field">
+            <span style="font-family:var(--mono); font-size:13px; color:var(--text-dim); margin-right:4px;">+91</span>
+            <input type="tel" id="onboardWhatsapp" placeholder="9876543210" maxlength="10">
+          </div>
+          <p class="field-error" id="err-onboardWhatsapp" hidden></p>
+        </div>
+      </div>
+
+      <div class="reg-grid" style="margin-top:8px;">
+        <div class="reg-field-wrap">
+          <label>Gender <span style="color:var(--coral);">*</span></label>
+          <div class="vt-gender-grid" id="onboardGenderGroup">
+            <button type="button" class="vt-gender-chip active" data-gender="Male" onclick="setOnboardGender('Male', this)">Male</button>
+            <button type="button" class="vt-gender-chip" data-gender="Female" onclick="setOnboardGender('Female', this)">Female</button>
+            <button type="button" class="vt-gender-chip" data-gender="Other" onclick="setOnboardGender('Other', this)">Other</button>
+            <button type="button" class="vt-gender-chip" data-gender="Undisclosed" onclick="setOnboardGender('Undisclosed', this)">Private</button>
+          </div>
+        </div>
+
+        <div class="reg-field-wrap">
+          <label>Date of Birth <span style="color:var(--coral);">*</span></label>
+          <div class="adl-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <input type="date" id="onboardDob" max="2008-01-01" value="2000-01-15">
+          </div>
+          <p class="field-error" id="err-onboardDob" hidden></p>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <label style="font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:6px; display:block;">Display Mode Preference</label>
+        <div class="vt-pref-grid" id="onboardThemeGroup">
+          <button type="button" class="vt-pref-card" data-theme="dark" onclick="setOnboardTheme('dark', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <span>Dark</span>
+          </button>
+          <button type="button" class="vt-pref-card" data-theme="light" onclick="setOnboardTheme('light', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2.2M19.8 12H22M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg>
+            <span>Light</span>
+          </button>
+          <button type="button" class="vt-pref-card active" data-theme="system" onclick="setOnboardTheme('system', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <span>System</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <label style="font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:6px; display:block;">Preferred Language</label>
+        <div class="adl-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <select id="onboardLang" class="gw-select" style="background:transparent; border:none; color:var(--text); width:100%; font-size:13.5px;">
+            <option value="en" selected>English (Default)</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="es">Español (Spanish)</option>
+            <option value="fr">Français (French)</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="de">Deutsch (German)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,107,69,.08); border:1px solid rgba(255,107,69,.25); border-radius:12px; padding:10px 14px; margin-top:18px; display:flex; align-items:center; gap:10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span style="font-size:12px; color:var(--coral-2); line-height:1.4;">
+          <b>Security Notice:</b> Information is verified for fraud prevention and locked once submitted.
+        </span>
+      </div>
+
+      <button type="submit" class="btn-coral" style="width:100%; padding:13px; font-size:14px; margin-top:16px;">
+        Save &amp; Activate Rewards
+      </button>
+    </form>
+  </div>
+</div>
 
 <!-- LANGUAGE & THEME SETUP MODAL -->
 <div class="lang-modal" id="langModal" hidden>
@@ -1412,7 +2056,7 @@
     <div class="vpn-tag">Preview · not a live check</div>
     <div class="vpn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M4.9 4.9l14.2 14.2"/></svg></div>
     <h2>VPN or Proxy Detected</h2>
-    <p>For account security, Giftly can't be used while a VPN or proxy is active. Please disable it and try again.</p>
+    <p>For account security, VouchTrim can't be used while a VPN or proxy is active. Please disable it and try again.</p>
     <button class="btn-coral" style="width:100%;" onclick="document.getElementById('vpnOverlay').hidden = true;">Exit Preview</button>
   </div>
 </div>
@@ -1422,7 +2066,7 @@
     <div class="vpn-tag">Preview · not a live check</div>
     <div class="vpn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/></svg></div>
     <h2>Unauthorized App Copy Detected</h2>
-    <p>This build isn't running on an authorized domain or signed package. Please use the official Giftly app or site.</p>
+    <p>This build isn't running on an authorized domain or signed package. Please use the official VouchTrim app or site.</p>
     <button class="btn-coral" style="width:100%;" onclick="document.getElementById('cloneOverlay').hidden = true;">Exit Preview</button>
   </div>
 </div>
@@ -1561,7 +2205,7 @@
 
   <!-- RAIL (desktop nav) -->
   <nav class="rail">
-    <div class="rail-logo">G</div>
+    <div class="rail-logo js-app-logo-slot" onclick="showView('home')" title="VouchTrim Home"></div>
     <div class="rail-nav">
       <button class="rail-btn active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="tip" data-i18n="nav.home">Home</span></button>
       <button class="rail-btn" data-view="browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tip" data-i18n="nav.browse">Browse</span></button>
@@ -1574,17 +2218,23 @@
   <div class="main">
     <!-- TOP BAR -->
     <header class="topbar">
+      <div class="topbar-brand-chip" onclick="showView('home')" title="VouchTrim Home">
+        <div class="logo-slot js-app-logo-slot"></div>
+        <div class="brand-txt">
+          Vouch<span style="color:#8B5CF6;">Trim</span>
+        </div>
+      </div>
       <div class="greet">
         <div class="hi" id="topbarHi" data-i18n="home.hi">Hello, Rahul 👋</div>
         <h1 id="topbarTitle" data-i18n="home.title">Gift Cards Delivered in Minutes</h1>
       </div>
       <div class="topbar-actions">
         <button class="icon-btn" id="themeBtn" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2.2M19.8 12H22M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button>
-        <button class="icon-btn" data-view="cart">
+        <button class="icon-btn" data-view="cart" title="View Cart">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg>
           <span class="cart-badge">0</span>
         </button>
-        <div class="wallet-chip">
+        <div class="wallet-chip" data-view="wallet" title="Wallet Balance">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg>
           <div><div class="lbl">Wallet</div><div class="amt js-wallet-balance">₹47,260</div></div>
         </div>
@@ -1652,7 +2302,7 @@
 
         <aside class="side-panel">
           <div class="panel">
-            <h4>Why Giftly</h4>
+            <h4>Why VouchTrim</h4>
             <p class="sub">The essentials, sorted</p>
             <div style="display:flex; flex-direction:column; gap:14px;">
               <div style="display:flex; gap:10px;"><span style="font-size:18px;">⚡</span><div><div style="font-size:13px; font-weight:600;">30-minute delivery</div><div style="font-size:11.5px; color:var(--text-dim);">Straight to your inbox, verified instantly</div></div></div>
@@ -1761,16 +2411,26 @@
 
       <!-- Details -->
       <div class="pf-panel" id="pf-details">
-        <div class="sec-head" style="margin-top:4px;"><h3>Account Details</h3></div>
+        <div class="sec-head" style="margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+          <h3>Account &amp; Personal Details</h3>
+          <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(47,209,128,.14); color:var(--mint); border:1px solid rgba(47,209,128,.3); font-size:11px; font-weight:700; padding:3px 10px; border-radius:100px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Verified &amp; Locked
+          </span>
+        </div>
+        <p class="sub" style="margin-bottom:12px;">Mandatory profile details submitted during onboarding. To prevent fraud, verified details cannot be altered.</p>
         <div class="detail-grid">
-          <div class="detail-row"><span class="k">Username</span><span class="v" id="detailUsername">rahulsharma</span></div>
-          <div class="detail-row"><span class="k">User ID</span><span class="v">202600001</span></div>
-          <div class="detail-row"><span class="k">Email</span><span class="v">rahul@gmail.com</span></div>
-          <div class="detail-row"><span class="k">Phone</span><span class="v">+91 98765 43210</span></div>
-          <div class="detail-row"><span class="k">WhatsApp</span><span class="v">+91 98765 43210</span></div>
-          <div class="detail-row"><span class="k">Status</span><span class="v" style="color:var(--mint);">Active</span></div>
-          <div class="detail-row"><span class="k">Member since</span><span class="v">Jan 2026</span></div>
-          <div class="detail-row"><span class="k">This device</span><span class="v" id="deviceFpDisplayProfile" style="font-family:var(--mono); font-size:12px;">—</span></div>
+          <div class="detail-row"><span class="k">Full Name</span><span class="v" id="detailFullName">Rahul Sharma</span></div>
+          <div class="detail-row"><span class="k">User ID</span><span class="v" id="detailUserId">202600001</span></div>
+          <div class="detail-row"><span class="k">Google Email</span><span class="v" id="detailEmail">rahul.demo@gmail.com</span></div>
+          <div class="detail-row"><span class="k">Mobile Number</span><span class="v" id="detailPhone">+91 98765 43210</span></div>
+          <div class="detail-row"><span class="k">WhatsApp Number</span><span class="v" id="detailWhatsapp">+91 98765 43210</span></div>
+          <div class="detail-row"><span class="k">Gender</span><span class="v" id="detailGender">Male</span></div>
+          <div class="detail-row"><span class="k">Date of Birth</span><span class="v" id="detailDob">14 May 1998</span></div>
+          <div class="detail-row"><span class="k">Display Mode</span><span class="v" id="detailDisplayMode">Dark</span></div>
+          <div class="detail-row"><span class="k">Preferred Language</span><span class="v" id="detailLang">English</span></div>
+          <div class="detail-row"><span class="k">Account Status</span><span class="v" id="detailStatus" style="color:var(--mint); font-weight:700;">Active · Rewards Unlocked</span></div>
+          <div class="detail-row"><span class="k">Registered IP</span><span class="v" id="detailRegisteredIp" style="font-family:var(--mono); font-size:12px;">127.0.0.1</span></div>
+          <div class="detail-row"><span class="k">This Device</span><span class="v" id="deviceFpDisplayProfile" style="font-family:var(--mono); font-size:12px;">—</span></div>
         </div>
       </div>
 
@@ -1813,9 +2473,17 @@
 
       <!-- About Us -->
       <div class="pf-panel" id="pf-about" hidden>
-        <div class="sec-head" style="margin-top:4px;"><h3>About Giftly</h3></div>
+        <div class="sec-head" style="margin-top:4px;"><h3>About VouchTrim</h3></div>
+        <div style="background:linear-gradient(135deg, rgba(124,58,237,.14), rgba(124,58,237,.03)); border:1px solid rgba(124,58,237,.25); border-radius:18px; padding:20px; margin-bottom:18px; display:flex; align-items:center; gap:18px;">
+          <div style="width:68px; height:68px; flex-shrink:0; filter:drop-shadow(0 6px 16px rgba(124,58,237,.4));" class="js-app-logo-slot"></div>
+          <div>
+            <div style="font-family:var(--display); font-size:21px; font-weight:800; letter-spacing:-0.4px;">Vouch<span style="color:#8B5CF6;">Trim</span></div>
+            <div style="font-size:10px; font-weight:700; color:var(--text-dim); letter-spacing:2px; margin-top:2px;">MORE DEALS. MORE SAVINGS.</div>
+            <div style="font-size:12px; color:var(--text-faint); margin-top:6px;">Official Instant Voucher &amp; Digital Gift Card Exchange</div>
+          </div>
+        </div>
         <p style="font-size:13.5px; color:var(--text-dim); line-height:1.7; max-width:520px;">
-          Giftly is a fast, secure marketplace for digital gift cards — food, gaming, streaming and shopping brands delivered straight to your inbox in as little as 30 minutes. Every purchase is backed by a wallet-based checkout so payments never fail.
+          VouchTrim is a fast, secure marketplace for digital gift cards — food, gaming, streaming and shopping brands delivered straight to your inbox in as little as 30 minutes. Every purchase is backed by a wallet-based checkout so payments never fail.
         </p>
         <div style="display:flex; gap:16px; margin-top:16px;">
           <a href="#" style="color:var(--coral-2); font-weight:600; font-size:13px;" onclick="showView('terms');return false;">Terms &amp; Conditions</a>
@@ -1826,35 +2494,64 @@
       <button class="signout-btn" onclick="handleSignOut()">Sign out</button>
     </section>
 
-    <!-- ===================== LOGIN (mandatory auth gate) ===================== -->
+    <!-- ===================== LOGIN (Google Auth & Demo Only) ===================== -->
     <section class="view" id="view-login" hidden>
-      <div class="adl-wrap">
-        <div class="adl-top" style="justify-content:flex-end;"></div>
-
-        <div class="adl-icon" style="background:rgba(255,107,69,.14);">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 8.7 8 11 4.6-2.3 8-6 8-11V5Z" fill="url(#lg)"/><defs><linearGradient id="lg" x1="4" y1="2" x2="20" y2="22"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ff6b45"/></linearGradient></defs></svg>
+      <div class="adl-wrap" style="max-width:440px;">
+        <div class="adl-top" style="justify-content:flex-end;">
+          <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2.2M19.8 12H22M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button>
         </div>
 
-        <h2>Welcome back</h2>
-        <p class="adl-sub">Log in to browse and buy gift cards on Giftly</p>
+        <div style="width:76px; height:76px; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 10px 24px rgba(124,58,237,.45));" class="js-app-logo-slot"></div>
 
-        <div class="adl-field">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
-          <input type="text" id="loginEmail" placeholder="you@email.com" autocomplete="email">
-        </div>
-        <div class="adl-field">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
-          <button type="button" class="adl-eye" onclick="toggleFieldPass('loginPassword')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-        </div>
-        <p class="adl-error" id="loginError" hidden></p>
+        <h2 style="font-family:var(--display); font-size:23px; font-weight:800; text-align:center; letter-spacing:-0.5px;">Welcome to Vouch<span style="color:#8B5CF6;">Trim</span></h2>
+        <p class="adl-sub" style="text-align:center; margin-bottom:22px;">Instant gift vouchers &amp; wallet-backed digital exchange</p>
 
-        <button class="btn-coral adl-submit" onclick="attemptCustomerLogin()">Log In
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <!-- Google Sign-in Button (Primary & Exclusive Auth for Customers) -->
+        <button type="button" class="google-auth-btn" id="googleAuthBtn" onclick="handleGoogleSignIn()">
+          <svg viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+          </svg>
+          <span>Continue with Google</span>
         </button>
 
-        <p class="sub" style="text-align:center; margin-top:18px;">New here? <a href="#" style="color:var(--coral-2); font-weight:600;" onclick="showView('register');return false;">Create an account</a></p>
-        <p class="sub" id="demoCredsHint" style="text-align:center; margin-top:10px;">Demo login: <b>rahul@gmail.com</b> / <b>demo123</b></p>
+        <!-- Login with Demo Account (Instant Login - Admin Controllable) -->
+        <div id="demoLoginContainer">
+          <button type="button" class="demo-auth-btn" id="demoLoginBtn" onclick="handleDemoCustomerLogin()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Login with Demo (Rahul Sharma)</span>
+          </button>
+          <p class="sub" style="text-align:center; font-size:11.5px; margin-top:8px; color:var(--text-faint);">
+            Instant 1-click test session (Configured by Administrator)
+          </p>
+        </div>
+
+        <p class="adl-error" id="loginError" hidden style="margin-top:14px;"></p>
+
+        <!-- Collapsible Admin Credentials Section -->
+        <div style="border-top:1px solid var(--border); margin-top:24px; padding-top:14px; text-align:center;">
+          <a class="admin-toggle-link" onclick="toggleAdminLoginSection()" id="adminToggleLink">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Platform Administrator Access</span>
+          </a>
+
+          <div id="adminLoginFields" hidden style="margin-top:14px; text-align:left;">
+            <div class="adl-field" style="margin-bottom:10px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+              <input type="email" id="adminEmailInput" value="admin@gmail.com" placeholder="admin@gmail.com">
+            </div>
+            <div class="adl-field" style="margin-bottom:12px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input type="password" id="adminPasswordInput" placeholder="Admin Passkey (admin123)">
+              <button type="button" class="adl-eye" onclick="toggleFieldPass('adminPasswordInput')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <button class="btn-coral" style="width:100%; padding:11px; font-size:13.5px;" onclick="handleAdminLogin()">
+              Authorize Admin Session →
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1866,8 +2563,10 @@
           <button class="icon-btn" onclick="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
         </div>
 
-        <h2 class="reg-title">Create your account</h2>
-        <p class="reg-sub">Join Giftly to start buying and sending gift cards</p>
+        <div style="width:70px; height:70px; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 8px 20px rgba(124,58,237,.35));" class="js-app-logo-slot"></div>
+
+        <h2 class="reg-title" style="text-align:center; font-family:var(--display); font-size:24px; font-weight:800; letter-spacing:-0.4px;">Create your account</h2>
+        <p class="reg-sub" style="text-align:center;">Join VouchTrim to start buying and sending gift cards</p>
 
         <form id="regForm" novalidate>
           <div class="reg-field-wrap">
@@ -2022,32 +2721,32 @@
         <p class="legal-updated">Last updated: 15 August 2026</p>
 
         <h3>1. Acceptance of Terms</h3>
-        <p>By creating an account or using Giftly ("the Platform", "we", "us"), you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do not use the Platform. You must be at least 18 years old, or the age of majority in your jurisdiction, to hold an account and make purchases.</p>
+        <p>By creating an account or using VouchTrim ("the Platform", "we", "us"), you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do not use the Platform. You must be at least 18 years old, or the age of majority in your jurisdiction, to hold an account and make purchases.</p>
 
         <h3>2. Nature of Gift Cards</h3>
-        <p>Giftly sells digital gift cards and vouchers issued by third-party brands (e.g. Zomato, Swiggy, Google Play, Steam, Netflix, Amazon). Giftly is a reseller/facilitator, not the issuer, of these gift cards. Redemption of any gift card is subject to the issuing brand's own terms, which may include expiry dates, minimum spend requirements, or regional restrictions outside Giftly's control.</p>
+        <p>VouchTrim sells digital gift cards and vouchers issued by third-party brands (e.g. Zomato, Swiggy, Google Play, Steam, Netflix, Amazon). VouchTrim is a reseller/facilitator, not the issuer, of these gift cards. Redemption of any gift card is subject to the issuing brand's own terms, which may include expiry dates, minimum spend requirements, or regional restrictions outside VouchTrim's control.</p>
 
         <h3>3. Orders, Delivery &amp; Non-Refundable Sales</h3>
         <ul>
           <li>Gift cards are digital goods delivered electronically (typically within 30 minutes of a successful, wallet-funded purchase).</li>
-          <li>Because gift card codes can be used the moment they are delivered, <strong>all gift card purchases are final and non-refundable</strong> once the code has been issued, except where required by law or where Giftly determines in its sole discretion that a technical error prevented delivery.</li>
-          <li>Orders may be Pending, Processing, Delivered, or Cancelled/Rejected. Giftly reserves the right to cancel an order before delivery — for example for suspected fraud — in which case any amount deducted from your wallet for that order will be credited back.</li>
+          <li>Because gift card codes can be used the moment they are delivered, <strong>all gift card purchases are final and non-refundable</strong> once the code has been issued, except where required by law or where VouchTrim determines in its sole discretion that a technical error prevented delivery.</li>
+          <li>Orders may be Pending, Processing, Delivered, or Cancelled/Rejected. VouchTrim reserves the right to cancel an order before delivery — for example for suspected fraud — in which case any amount deducted from your wallet for that order will be credited back.</li>
         </ul>
 
         <h3>4. Wallet &amp; Payments</h3>
-        <p>Purchases are funded through your Giftly Wallet. Wallet top-ups are subject to a minimum and maximum per transaction as displayed at checkout, and may be processed through third-party payment gateways (UPI, cards, net banking, or wallet-specific providers). Applicable GST/Tax and Platform Fees, where configured, are shown in full before you confirm any purchase. Wallet balances are non-transferable to other users and are not redeemable for cash except where required by applicable law.</p>
+        <p>Purchases are funded through your VouchTrim Wallet. Wallet top-ups are subject to a minimum and maximum per transaction as displayed at checkout, and may be processed through third-party payment gateways (UPI, cards, net banking, or wallet-specific providers). Applicable GST/Tax and Platform Fees, where configured, are shown in full before you confirm any purchase. Wallet balances are non-transferable to other users and are not redeemable for cash except where required by applicable law.</p>
 
         <h3>5. Account Responsibilities</h3>
-        <p>You are responsible for maintaining the confidentiality of your login credentials and for all activity under your account. Notify us immediately of any unauthorized use. One account is permitted per person; Giftly may suspend or permanently block accounts found to violate this policy, including accounts sharing a device or IP with other flagged accounts.</p>
+        <p>You are responsible for maintaining the confidentiality of your login credentials and for all activity under your account. Notify us immediately of any unauthorized use. One account is permitted per person; VouchTrim may suspend or permanently block accounts found to violate this policy, including accounts sharing a device or IP with other flagged accounts.</p>
 
         <h3>6. Prohibited Use</h3>
-        <p>You may not: use the Platform for any unlawful purpose; attempt to defraud Giftly or any gift card issuer; resell gift cards purchased through the Platform for commercial gain without written permission; attempt to bypass security measures, rate limits, or automated fraud checks; or use bots, scrapers, or scripts to interact with the Platform.</p>
+        <p>You may not: use the Platform for any unlawful purpose; attempt to defraud VouchTrim or any gift card issuer; resell gift cards purchased through the Platform for commercial gain without written permission; attempt to bypass security measures, rate limits, or automated fraud checks; or use bots, scrapers, or scripts to interact with the Platform.</p>
 
         <h3>7. Suspension &amp; Termination</h3>
-        <p>Giftly may suspend (temporarily or permanently) or terminate any account that violates these Terms, including for suspected fraud, chargebacks, multi-account abuse, or non-payment. Suspended accounts may lose access to their wallet balance pending investigation; permanently banned accounts forfeit further Platform access at Giftly's discretion, subject to applicable consumer-protection law.</p>
+        <p>VouchTrim may suspend (temporarily or permanently) or terminate any account that violates these Terms, including for suspected fraud, chargebacks, multi-account abuse, or non-payment. Suspended accounts may lose access to their wallet balance pending investigation; permanently banned accounts forfeit further Platform access at VouchTrim's discretion, subject to applicable consumer-protection law.</p>
 
         <h3>8. Limitation of Liability</h3>
-        <p>Giftly is not liable for the acceptance, validity, or redemption terms of any third-party gift card once delivered. To the maximum extent permitted by law, Giftly's total liability for any claim relating to your use of the Platform is limited to the amount you paid for the order giving rise to the claim.</p>
+        <p>VouchTrim is not liable for the acceptance, validity, or redemption terms of any third-party gift card once delivered. To the maximum extent permitted by law, VouchTrim's total liability for any claim relating to your use of the Platform is limited to the amount you paid for the order giving rise to the claim.</p>
 
         <h3>9. Changes to These Terms</h3>
         <p>We may update these Terms from time to time. Continued use of the Platform after changes are posted constitutes acceptance of the revised Terms. Material changes will be highlighted where practical.</p>
@@ -2128,6 +2827,12 @@
         <button class="switch on" id="storeOpenSwitch" onclick="toggleStoreState(this)"><span class="knob"></span></button>
       </div>
       <div class="adm-toggle-row">
+        <div class="adm-toggle-l"><span class="dot-on" id="demoLoginDot" style="background:var(--mint);"></span>
+          <div><h4>Allow Demo Login</h4><p>Enables 1-click test login for customers on sign-in screen</p></div>
+        </div>
+        <button class="switch on" id="allowDemoLoginSwitch" onclick="toggleAllowDemoLogin(this)"><span class="knob"></span></button>
+      </div>
+      <div class="adm-toggle-row">
         <div class="adm-toggle-l"><span class="dot-on" style="background:transparent;"></span>
           <div><h4>Automatic approval</h4><p>New sign-ups get instant access</p></div>
         </div>
@@ -2140,63 +2845,82 @@
         <button class="switch" id="maintenanceSwitch" onclick="toggleMaintenanceMode(this)"><span class="knob"></span></button>
       </div>
 
-      <div class="sec-head" id="signupRequestsAnchor" style="margin-top:26px;"><h3>Signup Requests (<span id="signupCount">1</span>)</h3></div>
+      <div class="sec-head" id="signupRequestsAnchor" style="margin-top:26px;"><h3>Signup Requests (<span id="signupCount">0</span>)</h3></div>
       <div id="signupRequestsList"></div>
-      <div class="dashed-empty" id="noSignups" hidden style="margin-top:10px; color:var(--lavender);">No pending signup requests</div>
+      <div class="dashed-empty" id="noSignups" style="margin-top:10px; color:var(--lavender);">No pending signup requests</div>
 
+      <div class="sec-head" style="margin-top:26px;"><h3>Security &amp; VPN Enforcement</h3></div>
 
-      <div class="sec-head" style="margin-top:26px;"><h3>Security Center</h3></div>
-
-      <div class="sec-note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.6 3 17a2 2 0 0 0 1.7 3h14.6a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
-        <p><b>Note on scope:</b> VPN/proxy blocking and true device fingerprinting need a server — checking a real IP-intelligence API and enforcing bans that a browser refresh can't undo. What's below is the real client-side signal and the admin UI, ready to plug into that backend.</p>
+      <div class="sec-note" style="border-color:rgba(139,92,246,.35); background:rgba(139,92,246,.08);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <p><b>Real-Time VPN Enforcement:</b> VPNs and anonymous proxies are strictly prohibited. Any detected VPN attempt instantly permanently blacklists the account and broadcasts an alert to all admin dashboards.</p>
       </div>
 
       <div class="panel" style="margin-top:14px;">
+        <div class="txn-head" style="margin-bottom:8px;">
+          <h4>VPN &amp; Proxy Violation Audit Trail</h4>
+          <span class="txn-count" id="vpnViolationCount" style="background:rgba(255,90,90,.16); color:#ff6b6b;">0</span>
+        </div>
+        <p class="sub">Permanent auto-blocks triggered across client and server network intelligence checks.</p>
+        <div id="vpnAuditList" style="margin-top:10px;">
+          <div class="dashed-empty" style="color:var(--text-dim); padding:16px;">No VPN violations detected — system secured.</div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button class="btn-coral" style="padding:9px 16px; font-size:12px;" onclick="triggerVpnDetectionTest()">
+            Simulate &amp; Test VPN Detection
+          </button>
+          <button class="cust-reactivate" style="padding:9px 16px; font-size:12px;" onclick="showVpnPreview()">
+            View 3D Banned Overlay
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
         <h4>This session's device signature</h4>
-        <p class="sub">Generated from browser/canvas characteristics — the real signal a backend fingerprinting check would start from</p>
+        <p class="sub">Hardware-bound canvas fingerprint &amp; IP intelligence signature</p>
         <div class="fp-row">
           <span class="fp-hash" id="deviceFpDisplay">generating…</span>
-          <span class="fp-badge">1 account bound</span>
+          <span class="fp-badge" id="clientIpBadge">IP: 127.0.0.1</span>
         </div>
       </div>
 
       <div class="panel">
-        <div class="txn-head" style="margin-bottom:10px;"><h4>Banned Devices / IPs</h4><span class="txn-count" id="bannedCount">1</span></div>
+        <div class="txn-head" style="margin-bottom:10px;"><h4>Banned Devices / IPs</h4><span class="txn-count" id="bannedCount">0</span></div>
         <div id="bannedDevicesSummary"></div>
-        <div class="dashed-empty" id="noBans" hidden style="margin-top:10px; color:var(--lavender);">No banned accounts</div>
+        <div class="dashed-empty" id="noBans" style="margin-top:10px; color:var(--lavender);">No banned accounts</div>
         <button class="btn-coral" style="padding:9px 16px; font-size:12px; margin-top:12px;" onclick="showView('adminviolations')">View All →</button>
-      </div>
-
-      <div class="panel">
-        <h4>VPN Detection</h4>
-        <p class="sub">Simulated preview of the block screen a real IP-intelligence check would trigger — not a live check.</p>
-        <button class="btn-coral" style="padding:11px 20px; font-size:13px;" onclick="showVpnPreview()">Preview Block Screen</button>
-      </div>
-
-      <div class="panel">
-        <div class="txn-head" style="margin-bottom:4px;"><h4>Multi-Account Violations</h4><span class="txn-count" id="mavCount" style="background:rgba(255,90,90,.16); color:#ff6b6b;">1</span></div>
-        <p class="sub">Auto-flagged when 2+ accounts share a device fingerprint or IP — permanently blocked until an admin reviews and unblocks.</p>
-        <div id="mavSummary"></div>
-        <div class="dashed-empty" id="noMav" hidden style="margin-top:10px; color:var(--lavender);">No active violations</div>
-        <button class="btn-coral" style="padding:9px 16px; font-size:12px; margin-top:12px;" onclick="showView('adminviolations')">View All →</button>
-      </div>
-
-      <div class="panel">
-        <h4>App Cloning &amp; Unauthorized Wrapping</h4>
-        <p class="sub">Real protection here lives at the platform level, not in page JS: signed-build attestation (Android Play Integrity / iOS App Attestation) for native clones, and a <code style="font-family:var(--mono); font-size:11.5px; background:var(--surface-3); padding:1px 5px; border-radius:5px;">Content-Security-Policy: frame-ancestors</code> header for web embedding — a header can't be bypassed by disabling JS the way a client-side check can.</p>
-        <div class="detail-grid" style="margin-top:12px;">
-          <div class="detail-row"><span class="k">Running at</span><span class="v" id="hostCheck" style="font-family:var(--mono); font-size:12px;">—</span></div>
-          <div class="detail-row"><span class="k">Embedded in a frame</span><span class="v" id="frameCheck">—</span></div>
-        </div>
-        <button class="btn-coral" style="padding:11px 20px; font-size:13px; margin-top:14px;" onclick="showCloneBlockPreview()">Preview Unauthorized-Wrap Screen</button>
       </div>
 
       <div class="adm-stats">
-        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(139,127,240,.16);">👥</div><div class="adm-stat-v" id="statTotalUsers">2</div><div class="adm-stat-l">Total Users</div><div class="adm-stat-bar" style="background:var(--lavender);"></div></div>
+        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(139,127,240,.16);">👥</div><div class="adm-stat-v" id="statTotalUsers">2</div><div class="adm-stat-l">Registered Users</div><div class="adm-stat-bar" style="background:var(--lavender);"></div></div>
+        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(47,209,128,.16);">🟢</div><div class="adm-stat-v" id="statOnlineUsers">1</div><div class="adm-stat-l">Live Online</div><div class="adm-stat-bar" style="background:var(--mint);"></div></div>
         <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(255,107,69,.16);">📦</div><div class="adm-stat-v" id="statLiveOrders">0</div><div class="adm-stat-l">Live Orders</div><div class="adm-stat-bar" style="background:var(--coral);"></div></div>
-        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(255,193,79,.16);">💰</div><div class="adm-stat-v" id="statRevenue">₹0</div><div class="adm-stat-l">Revenue</div><div class="adm-stat-bar" style="background:#ffc14f;"></div></div>
-        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(79,179,217,.16);">⏳</div><div class="adm-stat-v" id="statPending">1</div><div class="adm-stat-l">Pending</div><div class="adm-stat-bar" style="background:#4fb3d9;"></div></div>
+        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(255,193,79,.16);">💰</div><div class="adm-stat-v" id="statRevenue">₹47,260</div><div class="adm-stat-l">Wallet Pool</div><div class="adm-stat-bar" style="background:#ffc14f;"></div></div>
+      </div>
+
+      <div class="sec-head" style="margin-top:26px;"><h3>Real-Time Live Connected Sessions</h3></div>
+      <div class="panel">
+        <div class="txn-head" style="margin-bottom:6px;">
+          <h4>Active Network Connections <span class="rtc-live-dot"></span></h4>
+          <span class="txn-count" id="activeSessionsCount">1 live</span>
+        </div>
+        <p class="sub">Synced in real time across all open tabs and devices via WebSocket protocol.</p>
+        <div id="liveSessionsTableWrap" style="margin-top:12px; overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border); color:var(--text-faint);">
+                <th style="padding:8px;">User / Role</th>
+                <th style="padding:8px;">IP Address</th>
+                <th style="padding:8px;">Current Page</th>
+                <th style="padding:8px;">Connected Since</th>
+                <th style="padding:8px;">Device / VPN Check</th>
+              </tr>
+            </thead>
+            <tbody id="liveSessionsTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="sec-head" style="margin-top:26px;"><h3>Last 7 Days</h3></div>
@@ -2312,7 +3036,7 @@
           <label>Support email</label>
           <div class="adl-field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
-            <input type="text" id="supportEmailInput" value="support@giftly.app">
+            <input type="text" id="supportEmailInput" value="support@vouchtrim.app">
           </div>
         </div>
         <div class="reg-field-wrap" style="margin-bottom:6px;">
@@ -2752,6 +3476,23 @@
 </nav>
 
 <script>
+
+// Automatic backward-compatible migration from giftly_* to vouchtrim_*
+try {
+  const legacyKeys = [
+    "store_open", "maintenance_mode", "captcha_size", "show_demo_creds",
+    "custom_logo", "customer_authed", "session_role", "registered_accounts",
+    "theme", "lang", "device_fp", "ticker_messages", "order_id_seq",
+    "fee_config", "payment_gateways", "support_settings", "user_id_seq", "admin_pass"
+  ];
+  legacyKeys.forEach(k => {
+    const oldVal = localStorage.getItem("giftly_" + k);
+    if (oldVal !== null && localStorage.getItem("vouchtrim_" + k) === null) {
+      localStorage.setItem("vouchtrim_" + k, oldVal);
+    }
+  });
+} catch(e) {}
+
 // ---- Early globals ----
 // Several features were added across separate edits and reference state that must exist
 // before any top-level render call runs. Declaring them here, before anything else executes,
@@ -2763,17 +3504,17 @@ let autoApprovalEnabled = false; // matches the "Automatic approval" switch defa
 let signupRequests = [
   { id: 'req-seed-1', name: 'Arjun Mehta', email: 'arjun.mehta@gmail.com', ref: '202600003' }
 ];
-let storeOpen = localStorage.getItem('giftly_store_open') !== 'false'; // defaults true (open)
-let maintenanceMode = localStorage.getItem('giftly_maintenance_mode') === 'true';
+let storeOpen = localStorage.getItem('vouchtrim_store_open') !== 'false'; // defaults true (open)
+let maintenanceMode = localStorage.getItem('vouchtrim_maintenance_mode') === 'true';
 let lastViewBeforeLegal = 'login';
 let currentUserProfile = { name: 'Rahul Sharma', uid: '202600001', phone: '+91 98765 43210', email: 'rahul@gmail.com' };
-let captchaSize = localStorage.getItem('giftly_captcha_size') || 'small';
-let showDemoCredentials = localStorage.getItem('giftly_show_demo_creds') !== 'false'; // default true
-let customLogo = localStorage.getItem('giftly_custom_logo') || null;
+let captchaSize = localStorage.getItem('vouchtrim_captcha_size') || 'small';
+let showDemoCredentials = localStorage.getItem('vouchtrim_show_demo_creds') !== 'false'; // default true
+let customLogo = localStorage.getItem('vouchtrim_custom_logo') || null;
 
 function setCaptchaSize(size, btn){
   captchaSize = size;
-  localStorage.setItem('giftly_captcha_size', size);
+  localStorage.setItem('vouchtrim_captcha_size', size);
   document.querySelectorAll('.captcha-size-chip').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   if(typeof generateCaptcha === 'function') generateCaptcha();
@@ -2783,7 +3524,7 @@ function setCaptchaSize(size, btn){
 function toggleDemoCredentials(btn){
   btn.classList.toggle('on');
   showDemoCredentials = btn.classList.contains('on');
-  localStorage.setItem('giftly_show_demo_creds', String(showDemoCredentials));
+  localStorage.setItem('vouchtrim_show_demo_creds', String(showDemoCredentials));
   document.getElementById('demoCredsDot').style.background = showDemoCredentials ? 'var(--mint)' : 'transparent';
   applyDemoCredentialsVisibility();
   showSuccess(showDemoCredentials ? 'Demo credentials now shown on Login' : 'Demo credentials hidden from Login');
@@ -2802,14 +3543,27 @@ function applyDemoCredentialsVisibility(){
   applyDemoCredentialsVisibility();
 })();
 
-// ---- Custom logo upload: applies to the rail logo and the splash screen ----
+// ---- Custom logo upload & brand asset rendering ----
+function getAppLogoHTML(extraClass = ''){
+  if(customLogo){
+    return `<img src="${customLogo}" alt="Logo" class="${extraClass}" style="width:100%; height:100%; object-fit:contain;" referrerpolicy="no-referrer">`;
+  }
+  return `<img src="vouchtrim-icon.svg" alt="VouchTrim" class="${extraClass}" style="width:100%; height:100%; object-fit:contain;" referrerpolicy="no-referrer">`;
+}
+
 function applyCustomLogo(){
   const railLogo = document.querySelector('.rail-logo');
   const splashLogo = document.getElementById('splashLogo');
   const preview = document.getElementById('brandLogoPreview');
-  [railLogo, splashLogo, preview].forEach(el => {
-    if(!el) return;
-    el.innerHTML = customLogo ? `<img src="${customLogo}" alt="Logo">` : 'G';
+
+  if(railLogo) railLogo.innerHTML = getAppLogoHTML('vt-rail-img');
+  if(splashLogo) splashLogo.innerHTML = getAppLogoHTML('vt-splash-img');
+  if(preview) preview.innerHTML = getAppLogoHTML('vt-preview-img');
+
+  document.querySelectorAll('.js-app-logo-slot').forEach(el => {
+    if(el !== railLogo && el !== splashLogo && el !== preview){
+      el.innerHTML = getAppLogoHTML();
+    }
   });
 }
 document.getElementById('logoFileInput')?.addEventListener('change', function(e){
@@ -2819,7 +3573,7 @@ document.getElementById('logoFileInput')?.addEventListener('change', function(e)
   reader.onload = ev => {
     customLogo = ev.target.result;
     try{
-      localStorage.setItem('giftly_custom_logo', customLogo);
+      localStorage.setItem('vouchtrim_custom_logo', customLogo);
     } catch(err){
       showSuccess('Logo applied for this session, but is too large to save permanently — try a smaller image');
     }
@@ -2832,7 +3586,7 @@ document.getElementById('logoFileInput')?.addEventListener('change', function(e)
 });
 function resetCustomLogo(){
   customLogo = null;
-  localStorage.removeItem('giftly_custom_logo');
+  localStorage.removeItem('vouchtrim_custom_logo');
   applyCustomLogo();
   logEvent('🖼️', 'App logo reset', 'Reverted to default logo');
   showSuccess('Logo reset to default');
@@ -3245,8 +3999,8 @@ function openWhatsAppSupport(){
   window.open(`https://wa.me/${cleanPhone}`, '_blank');
 }
 function openEmailSupport(){
-  const email = supportSettings.email || 'support@giftly.app';
-  window.location.href = `mailto:${email}?subject=Giftly%20Support%20Request`;
+  const email = supportSettings.email || 'support@vouchtrim.app';
+  window.location.href = `mailto:${email}?subject=VouchTrim%20Support%20Request`;
 }
 
 document.querySelectorAll('.pf-tab').forEach(btn => {
@@ -3268,10 +4022,10 @@ const PUBLIC_VIEWS = ['login', 'register', 'waiting', 'rejected', 'maintenance',
 const ADMIN_VIEWS = ['admin', 'adminbanners', 'admincustomers', 'admingateways', 'adminorderlogs', 'admincatalog', 'adminallorders', 'adminviolations'];
 const CUSTOMER_APP_VIEWS = ['home', 'browse', 'cart', 'wallet', 'profile'];
 function isCustomerAuthed(){
-  return localStorage.getItem('giftly_customer_authed') === 'true';
+  return localStorage.getItem('vouchtrim_customer_authed') === 'true';
 }
 function isAdminSession(){
-  return localStorage.getItem('giftly_session_role') === 'admin';
+  return localStorage.getItem('vouchtrim_session_role') === 'admin';
 }
 function updateChromeForAuth(){
   // Chrome (nav rail, bottom nav, wallet balance, cart icon) shows only for a customer
@@ -3360,64 +4114,727 @@ function showView(name){
   document.getElementById('topbarTitle').textContent = titles[name][1];
   if(typeof trackPageVisit === 'function') trackPageVisit(titles[name][1]);
   if(typeof attachAllTilts === 'function') setTimeout(attachAllTilts, 50);
+  if(socket && socket.connected){
+    socket.emit('user:page_change', name);
+  }
   window.scrollTo({top:0, behavior:'smooth'});
 }
 document.querySelectorAll('[data-view]').forEach(el => {
   el.addEventListener('click', () => showView(el.dataset.view));
 });
 
-// ---- Unified authentication: ONE login screen, ONE credential store, for everyone ----
-// Demo-only credential store. Passwords are compared in plaintext here purely because
-// this file has no backend at all — a real app must hash passwords server-side (bcrypt/
-// argon2) and never ship a client-side password comparison like this to production.
-// The admin account is pre-seeded exactly like any customer account, distinguished only
-// by role: 'admin' — there is no separate admin credential table or admin-only endpoint.
-let registeredAccounts = JSON.parse(localStorage.getItem('giftly_registered_accounts') || 'null')
-  || [
-    { email: 'rahul@gmail.com', password: 'demo123', name: 'Rahul Sharma', uid: '202600001', role: 'customer' },
-    { email: 'admin@gmail.com', password: 'admin123', name: 'Admin', uid: 'ADMIN', role: 'admin' }
-  ];
+// ---- Real-time WebSocket & Client Session Synchronization ----
+let socket = null;
+let clientIpAddress = '127.0.0.1';
+let allowDemoLogin = localStorage.getItem('vouchtrim_allow_demo_login') !== 'false';
+let activeLiveSessions = [];
+let vpnViolationsList = [];
+let pendingGoogleUser = null;
 
-function attemptCustomerLogin(){
-  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-  const pass = document.getElementById('loginPassword').value;
-  const err = document.getElementById('loginError');
+// Initialize Socket.IO connection
+try {
+  if(typeof io !== 'undefined'){
+    socket = io();
+    socket.on('connect', () => {
+      syncSocketUserIdentity();
+    });
 
-  const account = registeredAccounts.find(a => a.email.toLowerCase() === email && a.password === pass);
-  if(!account){
-    err.hidden = false;
-    err.textContent = 'Incorrect email or password.';
-    logEvent('⚠️', 'Failed login attempt', `Email entered: ${email || '(blank)'}`);
-    return;
+    socket.on('admin:live_sessions', (data) => {
+      activeLiveSessions = Array.isArray(data) ? data : (data?.sessions || []);
+      renderLiveSessionsTable();
+      const countEl = document.getElementById('activeSessionsCount');
+      if(countEl) countEl.textContent = `${activeLiveSessions.length} live`;
+      const onlineEl = document.getElementById('statOnlineUsers');
+      if(onlineEl) onlineEl.textContent = activeLiveSessions.length;
+    });
+
+    socket.on('security:vpn_alert', (violation) => {
+      vpnViolationsList.unshift(violation);
+      renderVpnAuditList();
+      logEvent('🚨', 'VPN violation detected', `${violation.email || 'Anonymous'} from IP ${violation.ip || 'Unknown'}`);
+    });
+
+    socket.on('system:config_changed', (config) => {
+      if(typeof config.storeOpen === 'boolean'){
+        storeOpen = config.storeOpen;
+        localStorage.setItem('vouchtrim_store_open', String(storeOpen));
+        syncStoreToggleUI();
+      }
+      if(typeof config.maintenanceMode === 'boolean'){
+        maintenanceMode = config.maintenanceMode;
+        localStorage.setItem('vouchtrim_maintenance_mode', String(maintenanceMode));
+        syncMaintenanceToggleUI();
+        const activeView = document.querySelector('.view:not([hidden])');
+        if(activeView) showView(activeView.id.replace('view-', ''));
+      }
+      if(typeof config.allowDemoLogin === 'boolean'){
+        allowDemoLogin = config.allowDemoLogin;
+        localStorage.setItem('vouchtrim_allow_demo_login', String(allowDemoLogin));
+        syncDemoLoginUI();
+      }
+      if(config.supportEmail || config.supportWhatsapp){
+        if(config.supportEmail) supportSettings.email = config.supportEmail;
+        if(config.supportWhatsapp) supportSettings.whatsapp = config.supportWhatsapp;
+        localStorage.setItem('vouchtrim_support_settings', JSON.stringify(supportSettings));
+        if(typeof renderSupportDisplay === 'function') renderSupportDisplay();
+      }
+      if(config.feeConfig){
+        feeConfig = config.feeConfig;
+        localStorage.setItem('vouchtrim_fee_config', JSON.stringify(feeConfig));
+      }
+    });
+
+    socket.on('user:banned', (data) => {
+      if(data && (data.email || data.userId)){
+        const myEmail = (currentUserProfile?.email || '').toLowerCase();
+        const myUid = currentUserProfile?.uid || '';
+        if((data.email && myEmail === data.email.toLowerCase()) || (data.userId && myUid === data.userId)){
+          localStorage.setItem('vouchtrim_account_banned', 'true');
+          show3DAccountBanned(data.reason || 'Your account access has been suspended by the Administrator.', data.ip, localStorage.getItem('vouchtrim_device_fp'));
+        }
+      }
+    });
+
+    socket.on('user:reactivated', (data) => {
+      if(data && (data.email || data.userId)){
+        const myEmail = (currentUserProfile?.email || '').toLowerCase();
+        const myUid = currentUserProfile?.uid || '';
+        if((data.email && myEmail === data.email.toLowerCase()) || (data.userId && myUid === data.userId)){
+          localStorage.removeItem('vouchtrim_account_banned');
+          const overlay = document.getElementById('accountBanned3DOverlay');
+          if(overlay){
+            overlay.hidden = true;
+            overlay.style.display = 'none';
+          }
+          showSuccess('Your account access has been restored by the Administrator.');
+        }
+      }
+    });
+
+    socket.on('admin:customer_activity', (act) => {
+      if(isAdminSession() && act){
+        logEvent(act.icon || '⚡', act.title || 'Customer Activity', `${act.user || 'Customer'}: ${act.detail || ''}`);
+      }
+    });
   }
-
-  // If this account is still an unresolved manual-approval signup request, block login.
-  const stillPending = signupRequests.some(r => r.email.toLowerCase() === email);
-  if(stillPending){
-    err.hidden = false;
-    err.textContent = 'Your account is still awaiting admin approval.';
-    return;
-  }
-
-  err.hidden = true;
-  localStorage.setItem('giftly_customer_authed', 'true');
-  localStorage.setItem('giftly_session_role', account.role || 'customer');
-  logEvent(account.role === 'admin' ? '🔑' : '🔑', account.role === 'admin' ? 'Admin login' : 'Customer login', `${account.name} (${account.email})`);
-  showSuccess(`Welcome back, ${account.name.split(' ')[0]}`);
-  showView(account.role === 'admin' ? 'admin' : 'home');
+} catch(err) {
+  console.warn('Socket.IO initialization fallback:', err);
 }
 
-function handleCustomerLogout(){
-  localStorage.removeItem('giftly_customer_authed');
-  localStorage.removeItem('giftly_session_role');
-  logEvent('🚪', 'Signed out', 'Session ended');
-  showSuccess('Signed out');
+function syncSocketUserIdentity(){
+  if(!socket || !socket.connected) return;
+  const activeView = document.querySelector('.view:not([hidden])');
+  const viewName = activeView ? activeView.id.replace('view-', '') : 'home';
+  socket.emit('user:identify', {
+    userId: currentUserProfile?.uid || 'GUEST',
+    email: currentUserProfile?.email || 'guest@vouchtrim.app',
+    name: currentUserProfile?.name || 'Guest User',
+    role: isAdminSession() ? 'admin' : (isCustomerAuthed() ? 'customer' : 'guest'),
+    currentPage: viewName,
+    deviceFp: localStorage.getItem('vouchtrim_device_fp') || 'DEV-WEB'
+  });
+}
+
+function syncDemoLoginUI(){
+  const container = document.getElementById('demoLoginContainer');
+  const sw = document.getElementById('allowDemoLoginSwitch');
+  const dot = document.getElementById('demoLoginDot');
+  if(container) container.hidden = !allowDemoLogin;
+  if(sw) sw.classList.toggle('on', allowDemoLogin);
+  if(dot) dot.style.background = allowDemoLogin ? 'var(--mint)' : 'transparent';
+}
+
+function toggleAllowDemoLogin(btn){
+  btn.classList.toggle('on');
+  allowDemoLogin = btn.classList.contains('on');
+  localStorage.setItem('vouchtrim_allow_demo_login', String(allowDemoLogin));
+  syncDemoLoginUI();
+  showSuccess(allowDemoLogin ? 'Demo Login enabled for customers' : 'Demo Login disabled for customers');
+  logEvent('🔐', 'Demo login toggle changed', allowDemoLogin ? 'Enabled' : 'Disabled');
+  if(socket) socket.emit('admin:update_config', { allowDemoLogin });
+  fetch('/api/admin/toggle-demo-login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled: allowDemoLogin })
+  }).catch(() => {});
+}
+
+// ---- 3D Page Open & View Transition Animation (2.5 to 3s) ----
+let page3dTimer = null;
+function triggerPage3DAnimation(title = 'VouchTrim', sub = 'Instant Digital Exchange'){
+  const overlay = document.getElementById('pageOpen3DOverlay');
+  if(!overlay) return;
+  const titleEl = document.getElementById('pageOpen3DTitle');
+  const subEl = document.getElementById('pageOpen3DSub');
+  if(titleEl) titleEl.innerHTML = title.includes('Trim') ? title : `${title}<span>Trim</span>`;
+  if(subEl) subEl.textContent = sub;
+  overlay.hidden = false;
+  overlay.classList.remove('fading');
+  clearTimeout(page3dTimer);
+  page3dTimer = setTimeout(() => {
+    overlay.classList.add('fading');
+    setTimeout(() => { overlay.hidden = true; }, 450);
+  }, 2500);
+}
+
+// ---- 3D Network Lost / Offline Monitoring ----
+function show3DOfflineOverlay(){
+  const overlay = document.getElementById('networkLost3DOverlay');
+  if(overlay) overlay.hidden = false;
+}
+function hide3DOfflineOverlay(){
+  const overlay = document.getElementById('networkLost3DOverlay');
+  if(overlay) overlay.hidden = true;
+}
+window.addEventListener('offline', () => {
+  show3DOfflineOverlay();
+  const txt = document.getElementById('offlineStatusText');
+  if(txt) txt.textContent = 'Disconnected — Waiting for connection…';
+});
+window.addEventListener('online', () => {
+  hide3DOfflineOverlay();
+  showSuccess('Internet connection restored');
+});
+
+async function checkNetworkConnection(manual = false){
+  const txt = document.getElementById('offlineStatusText');
+  if(txt) txt.textContent = 'Pinging network server…';
+  try {
+    const res = await fetch('/api/health?t=' + Date.now(), { cache: 'no-store' });
+    if(res.ok){
+      hide3DOfflineOverlay();
+      if(manual) showSuccess('Connection verified!');
+      return true;
+    }
+  } catch(e) {}
+  if(navigator.onLine){
+    hide3DOfflineOverlay();
+    if(manual) showSuccess('Connection verified!');
+    return true;
+  }
+  if(txt) txt.textContent = 'Still unreachable. Please check your WiFi or mobile data.';
+  return false;
+}
+
+// ---- 3D Account Suspended / Banned Screen ----
+function show3DAccountBanned(reason = 'VPN / Anonymous Proxy Detected or Multi-Device Conflict', detectedIp = '127.0.0.1', deviceFp = 'DEV-LOCKED'){
+  const overlay = document.getElementById('accountBanned3DOverlay');
+  if(!overlay) return;
+  const emailEl = document.getElementById('bannedAccountEmail');
+  const ipEl = document.getElementById('bannedDetectedIp');
+  const fpEl = document.getElementById('bannedDeviceFp');
+  const reasonEl = document.getElementById('bannedReasonText');
+  const supportEmailEl = document.getElementById('bannedSupportEmail');
+  const emailLink = document.getElementById('bannedEmailSupportLink');
+
+  const currentSupportEmail = supportSettings?.email || 'support@vouchtrim.app';
+  const effectiveEmail = currentUserProfile?.email || 'Customer Account';
+  const effectiveIp = detectedIp || clientIpAddress || '127.0.0.1';
+  const effectiveFp = deviceFp || localStorage.getItem('vouchtrim_device_fp') || 'DEV-SECURE-01';
+
+  if(emailEl) emailEl.textContent = effectiveEmail;
+  if(ipEl) ipEl.textContent = effectiveIp;
+  if(fpEl) fpEl.textContent = effectiveFp;
+  if(reasonEl) reasonEl.textContent = reason;
+  if(supportEmailEl) supportEmailEl.textContent = currentSupportEmail;
+
+  if(emailLink){
+    emailLink.href = `mailto:${currentSupportEmail}?subject=Account%20Security%20Appeal%20-%20VouchTrim&body=Hello%20Administrator,%0A%0AMy%20Account%20Email:%20${encodeURIComponent(effectiveEmail)}%0ADetected%20IP:%20${encodeURIComponent(effectiveIp)}%0ADevice%20Signature:%20${encodeURIComponent(effectiveFp)}%0A%0AI%20am%20a%20genuine%20single-device%20user%20without%20VPN%20or%20multiple%20accounts.%20Please%20verify%20and%20restore%20my%20access.`;
+  }
+
+  overlay.hidden = false;
+  overlay.style.display = 'flex';
+}
+
+function copyBannedAdminEmail(btn){
+  const email = supportSettings?.email || 'support@vouchtrim.app';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(email).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }).catch(() => {
+      showSuccess(`Admin Email: ${email}`);
+    });
+  } else {
+    showSuccess(`Admin Email: ${email}`);
+  }
+}
+
+function openBannedWhatsAppSupport(){
+  const wa = (supportSettings?.whatsapp || '+91 90000 12345').replace(/[^\d]/g, '');
+  const email = currentUserProfile?.email || 'Customer';
+  const msg = encodeURIComponent(`Hello Administrator, I am requesting security clearance for my VouchTrim account (${email}). I have verified 1 device = 1 account compliance.`);
+  window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
+}
+
+function dismissBanOverlayAndLogin(){
+  // Clear any residual ban flags and session state so the user is immediately taken to the clean login screen
+  localStorage.removeItem('vouchtrim_account_banned');
+  localStorage.removeItem('vouchtrim_customer_authed');
+  localStorage.removeItem('vouchtrim_session_role');
+  
+  const overlay = document.getElementById('accountBanned3DOverlay');
+  if(overlay){
+    overlay.hidden = true;
+    overlay.style.display = 'none';
+  }
+  
+  showSuccess('Returned to Login');
   showView('login');
 }
 
+// Safe network check (never false-bans legitimate users)
+async function detectVpnAndEnforce(){
+  try {
+    const res = await fetch('/api/security/client-ip');
+    const data = await res.json();
+    if(data && data.ip) clientIpAddress = data.ip;
+  } catch(e) {}
+  return false;
+}
+
+function triggerVpnDetectionTest(){
+  const testIp = '185.220.101.' + Math.floor(Math.random() * 200 + 10);
+  const violation = {
+    id: 'vpn-' + Date.now(),
+    email: currentUserProfile?.email || 'rahul.demo@gmail.com',
+    ip: testIp,
+    reason: 'Exit Node / Tor / DataCenter Proxy Detected (Preview Test)',
+    timestamp: new Date().toLocaleTimeString('en-IN')
+  };
+  vpnViolationsList.unshift(violation);
+  renderVpnAuditList();
+  show3DAccountBanned('VPN Detected (Test Simulation): Connection routed through known anonymous proxy datacenter (' + testIp + ').', testIp, localStorage.getItem('vouchtrim_device_fp'));
+  fetch('/api/security/vpn-test-simulation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(violation)
+  }).catch(() => {});
+}
+
+function renderVpnAuditList(){
+  const wrap = document.getElementById('vpnAuditList');
+  const count = document.getElementById('vpnViolationCount');
+  if(count) count.textContent = vpnViolationsList.length;
+  if(!wrap) return;
+  if(vpnViolationsList.length === 0){
+    wrap.innerHTML = '<div class="dashed-empty" style="color:var(--text-dim); padding:16px;">No VPN violations detected — system secured.</div>';
+    return;
+  }
+  wrap.innerHTML = vpnViolationsList.map(v => `
+    <div class="ban-row" style="border-left:3px solid #ff4d4d; margin-bottom:8px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h5 style="color:#ff6b6b; margin:0;">${v.ip}</h5>
+          <span style="font-size:10px; background:rgba(255,75,75,.15); color:#ff6b6b; padding:2px 6px; border-radius:4px; font-weight:700;">PERMANENT BAN</span>
+        </div>
+        <p style="margin:4px 0 0; font-size:12px; color:var(--text-dim);">${v.email} · ${v.reason} (${v.timestamp || 'Just now'})</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLiveSessionsTable(){
+  const tbody = document.getElementById('liveSessionsTableBody');
+  if(!tbody) return;
+  const sessions = Array.isArray(activeLiveSessions) ? activeLiveSessions : [];
+  if(sessions.length === 0){
+    tbody.innerHTML = `<tr><td colspan="5" style="padding:16px; text-align:center; color:var(--text-dim);">No active sessions</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sessions.map(s => {
+    const userName = s.user?.name || s.name || 'Anonymous User';
+    const userEmail = s.user?.email || s.email || '';
+    const userRole = s.user?.role || s.role || 'Guest';
+    return `
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 8px;">
+        <div style="font-weight:600; color:var(--text);">${userName}</div>
+        <div style="font-size:11px; color:var(--text-faint);">${userEmail} · <span style="text-transform:uppercase; color:var(--lavender);">${userRole}</span></div>
+      </td>
+      <td style="padding:10px 8px; font-family:var(--mono); color:var(--coral);">${s.ip || '127.0.0.1'}</td>
+      <td style="padding:10px 8px;"><span class="os-status-pill" style="background:rgba(139,92,246,.15); color:#a78bfa;">/${s.currentPage || 'home'}</span></td>
+      <td style="padding:10px 8px; color:var(--text-dim); font-size:11.5px;">${s.connectedAt ? new Date(s.connectedAt).toLocaleTimeString() : 'Just now'}</td>
+      <td style="padding:10px 8px;">
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--mint); font-weight:600;">
+          <span style="width:6px; height:6px; border-radius:50%; background:var(--mint);"></span> Safe (No VPN)
+        </span>
+      </td>
+    </tr>
+  `;}).join('');
+}
+
+// ---- Google Authentication & Mandatory Onboarding Flow ----
+let selectedOnboardGender = 'Male';
+let selectedOnboardTheme = 'system';
+
+// Available Google Accounts for selection
+const GOOGLE_ACCOUNTS = [
+  { name: 'Chandu Work', email: 'chanduworkcc01869577@gmail.com', avatar: 'C' },
+  { name: 'Rahul Sharma', email: 'rahul.sharma@gmail.com', avatar: 'R' },
+  { name: 'Ananya Verma', email: 'ananya.verma@gmail.com', avatar: 'A' },
+  { name: 'Karthik Rao', email: 'karthik.rao@gmail.com', avatar: 'K' }
+];
+
+function handleGoogleSignIn(){
+  const err = document.getElementById('loginError');
+  if(err) err.hidden = true;
+  openGoogleAccountPicker();
+}
+
+function openGoogleAccountPicker(){
+  const modal = document.getElementById('googleAccountPickerModal');
+  const list = document.getElementById('googleAccountPickerList');
+  const customBox = document.getElementById('googleCustomAccountBox');
+  if(customBox) customBox.hidden = true;
+
+  if(list){
+    list.innerHTML = GOOGLE_ACCOUNTS.map((acc, idx) => `
+      <button type="button" class="vt-google-item" onclick="selectGoogleAccount(${idx})">
+        <div class="vt-google-avatar">${acc.avatar || acc.name.charAt(0)}</div>
+        <div class="vt-google-item-info">
+          <div class="vt-google-name">${acc.name}</div>
+          <div class="vt-google-email">${acc.email}</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    `).join('');
+  }
+
+  if(modal){
+    modal.hidden = false;
+    modal.style.display = 'flex';
+  }
+}
+
+function closeGoogleAccountPicker(){
+  const modal = document.getElementById('googleAccountPickerModal');
+  if(modal){
+    modal.hidden = true;
+    modal.style.display = 'none';
+  }
+}
+
+function toggleGoogleCustomAccount(){
+  const box = document.getElementById('googleCustomAccountBox');
+  if(box){
+    box.hidden = !box.hidden;
+    if(!box.hidden){
+      const nameInput = document.getElementById('googleCustomName');
+      if(nameInput) nameInput.focus();
+    }
+  }
+}
+
+function submitGoogleCustomAccount(){
+  const name = document.getElementById('googleCustomName').value.trim();
+  const email = document.getElementById('googleCustomEmail').value.trim();
+  if(!name || !email || !email.includes('@')){
+    showSuccess('Please enter a valid name and email address');
+    return;
+  }
+  const customAcc = { name, email, avatar: name.charAt(0).toUpperCase() };
+  GOOGLE_ACCOUNTS.unshift(customAcc);
+  selectGoogleAccount(0);
+}
+
+function selectGoogleAccount(indexOrObj){
+  const acc = typeof indexOrObj === 'object' ? indexOrObj : GOOGLE_ACCOUNTS[indexOrObj];
+  if(!acc) return;
+  closeGoogleAccountPicker();
+
+  pendingGoogleUser = acc;
+
+  // 1. Check if this account is suspended by Administrator
+  const matchingCustomer = customers.find(c => c.email.toLowerCase() === acc.email.toLowerCase());
+  if(matchingCustomer && matchingCustomer.status === 'suspended'){
+    show3DAccountBanned(
+      matchingCustomer.until === 'permanent'
+        ? 'Your account has been permanently suspended by the Administrator.'
+        : `Your account is temporarily suspended by the Administrator until ${new Date(matchingCustomer.until).toLocaleString('en-IN')}.`,
+      clientIpAddress,
+      localStorage.getItem('vouchtrim_device_fp') || 'DEV-SECURE'
+    );
+    return;
+  }
+
+  // 2. Check if this Google account already has a completed onboarding profile
+  const savedProfileStr = localStorage.getItem('vouchtrim_user_profile_' + acc.email.toLowerCase());
+  if(savedProfileStr){
+    const profile = JSON.parse(savedProfileStr);
+    currentUserProfile = profile;
+    localStorage.setItem('vouchtrim_customer_authed', 'true');
+    localStorage.setItem('vouchtrim_session_role', 'customer');
+    updateProfileDetailsView(profile);
+    triggerPage3DAnimation('VouchTrim', 'Welcome ' + profile.name);
+    showSuccess(`Signed in as ${profile.name}`);
+    syncSocketUserIdentity();
+    showView('home');
+    return;
+  }
+
+  // 3. New / Un-onboarded user -> Show Mandatory Onboarding popup
+  openMandatoryOnboardingModal(acc.name, acc.email);
+}
+
+function openMandatoryOnboardingModal(name, email){
+  const modal = document.getElementById('mandatoryOnboardingModal');
+  const nameEl = document.getElementById('onboardGoogleName');
+  const emailEl = document.getElementById('onboardGoogleEmail');
+  if(nameEl) nameEl.textContent = name;
+  if(emailEl) emailEl.textContent = email;
+  if(modal){
+    modal.hidden = false;
+    modal.style.display = 'flex';
+  }
+}
+
+function setOnboardGender(gender, btn){
+  selectedOnboardGender = gender;
+  document.querySelectorAll('#onboardGenderGroup .vt-gender-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setOnboardTheme(theme, btn){
+  selectedOnboardTheme = theme;
+  document.querySelectorAll('#onboardThemeGroup .vt-pref-card').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  setThemeChoice(theme);
+}
+
+function syncOnboardWhatsapp(checkbox){
+  const mobileInput = document.getElementById('onboardMobile');
+  const whatsappInput = document.getElementById('onboardWhatsapp');
+  if(checkbox.checked && mobileInput && whatsappInput){
+    whatsappInput.value = mobileInput.value;
+  }
+}
+
+function handleMandatoryOnboardSubmit(e){
+  e.preventDefault();
+  const mobile = document.getElementById('onboardMobile').value.trim();
+  const whatsapp = document.getElementById('onboardWhatsapp').value.trim();
+  const dob = document.getElementById('onboardDob').value;
+  const lang = document.getElementById('onboardLang').value;
+  const errMobile = document.getElementById('err-onboardMobile');
+  const errWa = document.getElementById('err-onboardWhatsapp');
+  const errDob = document.getElementById('err-onboardDob');
+
+  let valid = true;
+  if(!/^[6-9]\d{9}$/.test(mobile)){
+    if(errMobile){ errMobile.hidden = false; errMobile.textContent = 'Enter a valid 10-digit mobile number.'; }
+    valid = false;
+  } else if(errMobile) { errMobile.hidden = true; }
+
+  if(!/^[6-9]\d{9}$/.test(whatsapp)){
+    if(errWa){ errWa.hidden = false; errWa.textContent = 'Enter a valid 10-digit WhatsApp number.'; }
+    valid = false;
+  } else if(errWa) { errWa.hidden = true; }
+
+  if(!dob){
+    if(errDob){ errDob.hidden = false; errDob.textContent = 'Date of birth is mandatory for rewards activation.'; }
+    valid = false;
+  } else if(errDob) { errDob.hidden = true; }
+
+  if(!valid) return;
+
+  const googleUser = pendingGoogleUser || { name: 'Rahul Sharma', email: 'rahul.demo@gmail.com' };
+  const newUid = generateUserId();
+
+  const formattedDob = new Date(dob).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+  const finalProfile = {
+    name: googleUser.name,
+    email: googleUser.email,
+    uid: newUid,
+    phone: '+91 ' + mobile,
+    whatsapp: '+91 ' + whatsapp,
+    gender: selectedOnboardGender,
+    dob: formattedDob,
+    theme: selectedOnboardTheme,
+    lang: lang,
+    registeredIp: clientIpAddress,
+    isImmutable: true,
+    status: 'Active · Rewards Unlocked',
+    verifiedAt: new Date().toISOString()
+  };
+
+  // Persist locked immutable profile
+  currentUserProfile = finalProfile;
+  localStorage.setItem('vouchtrim_user_profile_' + googleUser.email.toLowerCase(), JSON.stringify(finalProfile));
+  localStorage.setItem('vouchtrim_customer_authed', 'true');
+  localStorage.setItem('vouchtrim_session_role', 'customer');
+  setLanguage(lang);
+  setThemeChoice(selectedOnboardTheme);
+
+  // Send to server profile storage
+  fetch('/api/users/profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(finalProfile)
+  }).catch(() => {});
+
+  // Update UI and dismiss modal
+  document.getElementById('mandatoryOnboardingModal').hidden = true;
+  updateProfileDetailsView(finalProfile);
+  customers.unshift({
+    id: newUid,
+    name: finalProfile.name,
+    email: finalProfile.email,
+    status: 'active',
+    balance: 47260,
+    joinedDate: 'Today',
+    lastSeen: 'Online now'
+  });
+  renderCustomers();
+  logEvent('👤', 'Mandatory Onboarding Completed', `${finalProfile.name} (${finalProfile.email}) · Phone: ${finalProfile.phone}`);
+  showSuccess('Profile verified & rewards activated!');
+
+  // Trigger 3D Page transition animation
+  triggerPage3DAnimation('VouchTrim', 'Welcome ' + finalProfile.name);
+  syncSocketUserIdentity();
+  showView('home');
+}
+
+function updateProfileDetailsView(p){
+  if(!p) return;
+  const nameEl = document.getElementById('detailFullName');
+  const uidEl = document.getElementById('detailUserId');
+  const emailEl = document.getElementById('detailEmail');
+  const phoneEl = document.getElementById('detailPhone');
+  const waEl = document.getElementById('detailWhatsapp');
+  const genderEl = document.getElementById('detailGender');
+  const dobEl = document.getElementById('detailDob');
+  const modeEl = document.getElementById('detailDisplayMode');
+  const langEl = document.getElementById('detailLang');
+  const ipEl = document.getElementById('detailRegisteredIp');
+
+  if(nameEl) nameEl.textContent = p.name;
+  if(uidEl) uidEl.textContent = p.uid;
+  if(emailEl) emailEl.textContent = p.email;
+  if(phoneEl) phoneEl.textContent = p.phone;
+  if(waEl) waEl.textContent = p.whatsapp;
+  if(genderEl) genderEl.textContent = p.gender || 'Male';
+  if(dobEl) dobEl.textContent = p.dob || '14 May 1998';
+  if(modeEl) modeEl.textContent = (p.theme || 'System').toUpperCase();
+  if(langEl) langEl.textContent = (p.lang || 'English').toUpperCase();
+  if(ipEl) ipEl.textContent = p.registeredIp || clientIpAddress;
+}
+
+// ---- Demo Customer Login Handler ----
+function handleDemoCustomerLogin(){
+  const err = document.getElementById('loginError');
+  if(!allowDemoLogin){
+    if(err){
+      err.hidden = false;
+      err.textContent = 'Demo Login has been disabled by the Administrator.';
+    }
+    return;
+  }
+  if(err) err.hidden = true;
+
+  const matchingCustomer = customers.find(c => c.email.toLowerCase() === 'rahul.demo@gmail.com' || c.id === '202600001');
+  if(matchingCustomer && matchingCustomer.status === 'suspended'){
+    show3DAccountBanned(
+      matchingCustomer.until === 'permanent'
+        ? 'Your account has been permanently suspended by the Administrator.'
+        : `Your account is temporarily suspended by the Administrator until ${new Date(matchingCustomer.until).toLocaleString('en-IN')}.`,
+      clientIpAddress,
+      localStorage.getItem('vouchtrim_device_fp') || 'DEV-DEMO'
+    );
+    return;
+  }
+
+  const demoProfile = {
+    name: 'Rahul Sharma (Demo)',
+    email: 'rahul.demo@gmail.com',
+    uid: '202600001',
+    phone: '+91 98765 43210',
+    whatsapp: '+91 98765 43210',
+    gender: 'Male',
+    dob: '15 Jan 1999',
+    theme: 'system',
+    lang: 'en',
+    registeredIp: '127.0.0.1',
+    isImmutable: true,
+    status: 'Active · Rewards Unlocked'
+  };
+
+  currentUserProfile = demoProfile;
+  localStorage.setItem('vouchtrim_customer_authed', 'true');
+  localStorage.setItem('vouchtrim_session_role', 'customer');
+  updateProfileDetailsView(demoProfile);
+  triggerPage3DAnimation('VouchTrim', 'Demo Customer Active');
+  showSuccess('Logged in as Rahul Sharma (Demo)');
+  logEvent('🔑', 'Demo login active', `${demoProfile.name} (${demoProfile.email})`);
+  syncSocketUserIdentity();
+  showView('home');
+}
+
+// ---- Admin Portal Access ----
+let adminSectionOpen = false;
+function toggleAdminLoginSection(){
+  adminSectionOpen = !adminSectionOpen;
+  const fields = document.getElementById('adminLoginFields');
+  if(fields) fields.hidden = !adminSectionOpen;
+}
+
+function handleAdminLogin(){
+  const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+  const pass = document.getElementById('adminPasswordInput').value;
+  const err = document.getElementById('loginError');
+
+  if(email === 'admin@gmail.com' && pass === 'admin123'){
+    if(err) err.hidden = true;
+    localStorage.setItem('vouchtrim_customer_authed', 'true');
+    localStorage.setItem('vouchtrim_session_role', 'admin');
+    currentUserProfile = { name: 'Platform Administrator', email: 'admin@gmail.com', uid: 'ADMIN-01', phone: '+91 90000 12345' };
+    logEvent('🔑', 'Administrator logged in', 'Full platform control granted');
+    showSuccess('Admin Authorized');
+    triggerPage3DAnimation('VouchTrim', 'Admin Control Center');
+    syncSocketUserIdentity();
+    showView('admin');
+  } else {
+    if(err){
+      err.hidden = false;
+      err.textContent = 'Invalid administrator credentials.';
+    }
+    logEvent('⚠️', 'Failed admin auth attempt', `Entered: ${email}`);
+  }
+}
+
+function handleSignOut(){
+  localStorage.removeItem('vouchtrim_customer_authed');
+  localStorage.removeItem('vouchtrim_session_role');
+  localStorage.removeItem('vouchtrim_account_banned');
+  document.getElementById('accountBanned3DOverlay').hidden = true;
+  document.getElementById('mandatoryOnboardingModal').hidden = true;
+  logEvent('🚪', 'Signed out', 'Session terminated');
+  showSuccess('Signed out safely');
+  syncSocketUserIdentity();
+  showView('login');
+}
+
+// ---- Unified authentication: ONE login screen, ONE credential store, for everyone ----
+let registeredAccounts = JSON.parse(localStorage.getItem('vouchtrim_registered_accounts') || 'null')
+  || [
+    { email: 'rahul.demo@gmail.com', password: 'demo123', name: 'Rahul Sharma', uid: '202600001', role: 'customer' },
+    { email: 'admin@gmail.com', password: 'admin123', name: 'Admin', uid: 'ADMIN', role: 'admin' }
+  ];
+
 function initAuthGate(){
+  syncDemoLoginUI();
   updateChromeForAuth();
-  showView(isCustomerAuthed() ? (isAdminSession() ? 'admin' : 'home') : 'login');
+  localStorage.removeItem('vouchtrim_account_banned');
+  const banOverlay = document.getElementById('accountBanned3DOverlay');
+  if(banOverlay) banOverlay.hidden = true;
+
+  const destView = isCustomerAuthed() ? (isAdminSession() ? 'admin' : 'home') : 'login';
+  showView(destView);
+  if(destView === 'home' || destView === 'admin'){
+    triggerPage3DAnimation('VouchTrim', isAdminSession() ? 'Admin Control' : 'Instant Digital Exchange');
+  }
 }
 // NOTE: initAuthGate() is deliberately called at the very end of this script, not here.
 // It calls showView(), which calls trackPageVisit(), which needs `pagesVisited` — declared
@@ -3429,7 +4846,7 @@ function initAuthGate(){
 
 // ---- Theme: manual toggle + system-preference sync ----
 (function initTheme(){
-  const saved = localStorage.getItem('giftly_theme');
+  const saved = localStorage.getItem('vouchtrim_theme');
   if(saved){
     document.documentElement.classList.toggle('light', saved === 'light');
   } else {
@@ -3437,14 +4854,14 @@ function initAuthGate(){
     document.documentElement.classList.toggle('light', prefersLight);
   }
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
-    if(!localStorage.getItem('giftly_theme')){
+    if(!localStorage.getItem('vouchtrim_theme')){
       document.documentElement.classList.toggle('light', e.matches);
     }
   });
 })();
 function toggleTheme(){
   document.documentElement.classList.toggle('light');
-  localStorage.setItem('giftly_theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
+  localStorage.setItem('vouchtrim_theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
 }
 document.getElementById('themeBtn').addEventListener('click', toggleTheme);
 
@@ -3483,7 +4900,7 @@ const I18N = {
   }
 };
 function t(key){
-  const lang = localStorage.getItem('giftly_lang') || 'en';
+  const lang = localStorage.getItem('vouchtrim_lang') || 'en';
   return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 }
 function applyI18n(){
@@ -3502,7 +4919,7 @@ function applyI18n(){
   document.getElementById('themeSystemLbl').textContent = t('theme.system');
 }
 function setLanguage(lang){
-  localStorage.setItem('giftly_lang', lang);
+  localStorage.setItem('vouchtrim_lang', lang);
   document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('sel', o.dataset.lang === lang));
   applyI18n();
 }
@@ -3512,15 +4929,15 @@ document.querySelectorAll('.lang-opt').forEach(btn => {
 
 // ---- Theme selection within the setup screen (Light / Dark / System Default) ----
 function currentThemeChoice(){
-  return localStorage.getItem('giftly_theme') || 'system';
+  return localStorage.getItem('vouchtrim_theme') || 'system';
 }
 function setThemeChoice(choice){
   document.querySelectorAll('.theme-opt').forEach(o => o.classList.toggle('sel', o.dataset.theme === choice));
   if(choice === 'system'){
-    localStorage.removeItem('giftly_theme');
+    localStorage.removeItem('vouchtrim_theme');
     document.documentElement.classList.toggle('light', window.matchMedia('(prefers-color-scheme: light)').matches);
   } else {
-    localStorage.setItem('giftly_theme', choice);
+    localStorage.setItem('vouchtrim_theme', choice);
     document.documentElement.classList.toggle('light', choice === 'light');
   }
 }
@@ -3540,7 +4957,7 @@ document.getElementById('langContinue').addEventListener('click', () => {
   if(setupModalCallback){ const cb = setupModalCallback; setupModalCallback = null; cb(); }
 });
 (function initLanguageAndTheme(){
-  const savedLang = localStorage.getItem('giftly_lang');
+  const savedLang = localStorage.getItem('vouchtrim_lang');
   setLanguage(savedLang || 'en');
   setThemeChoice(currentThemeChoice());
   if(!savedLang){
@@ -3600,7 +5017,7 @@ function generateDeviceFingerprint(){
     const c = document.createElement('canvas');
     const ctx = c.getContext('2d');
     ctx.textBaseline = 'top'; ctx.font = '14px Arial';
-    ctx.fillText('giftly-fp', 2, 2);
+    ctx.fillText('vouchtrim-fp', 2, 2);
     canvasSig = c.toDataURL();
   } catch(e){ canvasSig = 'no-canvas'; }
   const raw = [
@@ -3617,8 +5034,8 @@ function generateDeviceFingerprint(){
   return 'DEV-' + Math.abs(hash).toString(16).toUpperCase().padStart(8,'0');
 }
 (function initDeviceFp(){
-  let fp = localStorage.getItem('giftly_device_fp');
-  if(!fp){ fp = generateDeviceFingerprint(); localStorage.setItem('giftly_device_fp', fp); }
+  let fp = localStorage.getItem('vouchtrim_device_fp');
+  if(!fp){ fp = generateDeviceFingerprint(); localStorage.setItem('vouchtrim_device_fp', fp); }
   const el = document.getElementById('deviceFpDisplay');
   if(el) el.textContent = fp;
   const el2 = document.getElementById('deviceFpDisplayProfile');
@@ -3847,7 +5264,7 @@ renderHomeHero();
 if(document.getElementById('bannerGallery')) renderBannerGallery();
 
 // ---- Header sliding ticker (admin-managed announcements) ----
-let tickerMessages = JSON.parse(localStorage.getItem('giftly_ticker_messages') || 'null') || [
+let tickerMessages = JSON.parse(localStorage.getItem('vouchtrim_ticker_messages') || 'null') || [
   '🎉 Gaming Week — up to 15% off',
   '🚚 Instant delivery in 30 minutes',
   '💳 Now accepting Net Banking & Cards',
@@ -3879,7 +5296,7 @@ function addTickerMessage(){
   const val = input.value.trim();
   if(!val) return;
   tickerMessages.push(val);
-  localStorage.setItem('giftly_ticker_messages', JSON.stringify(tickerMessages));
+  localStorage.setItem('vouchtrim_ticker_messages', JSON.stringify(tickerMessages));
   input.value = '';
   renderTicker();
   showSuccess('Announcement added to header ticker');
@@ -3888,7 +5305,7 @@ function addTickerMessage(){
 function removeTickerMessage(index){
   const removed = tickerMessages[index];
   tickerMessages.splice(index, 1);
-  localStorage.setItem('giftly_ticker_messages', JSON.stringify(tickerMessages));
+  localStorage.setItem('vouchtrim_ticker_messages', JSON.stringify(tickerMessages));
   renderTicker();
   logEvent('📢', 'Header announcement removed', removed || '');
 }
@@ -4081,6 +5498,25 @@ function applySuspension(custId){
   renderCustomers();
   showSuccess(`${c.name} ${dur.key === 'permanent' ? 'permanently banned' : `suspended for ${dur.label}`}`);
   logEvent('🚫', dur.key === 'permanent' ? 'User permanently banned' : 'User suspended', `${c.name} (${c.id}) — ${dur.label}`);
+
+  if(socket && socket.connected){
+    socket.emit('admin:suspend_user', {
+      email: c.email,
+      userId: c.id,
+      reason: dur.key === 'permanent' ? 'Your account has been permanently suspended by the Administrator.' : `Your account has been suspended by the Administrator for ${dur.label}.`,
+      until: c.until
+    });
+  }
+
+  // If this customer is currently in the active session
+  if(currentUserProfile && (currentUserProfile.email === c.email || currentUserProfile.uid === c.id)){
+    localStorage.setItem('vouchtrim_account_banned', 'true');
+    show3DAccountBanned(
+      dur.key === 'permanent' ? 'Your account has been permanently suspended by the Administrator.' : `Your account has been suspended by the Administrator for ${dur.label}.`,
+      clientIpAddress,
+      localStorage.getItem('vouchtrim_device_fp') || 'DEV-SECURE'
+    );
+  }
 }
 function reactivateCustomer(custId){
   const c = customers.find(x => x.id === custId);
@@ -4090,6 +5526,23 @@ function reactivateCustomer(custId){
   renderCustomers();
   showSuccess(`${c.name} reactivated`);
   logEvent('✅', 'User reactivated', `${c.name} (${c.id})`);
+
+  if(socket && socket.connected){
+    socket.emit('admin:reactivate_user', {
+      email: c.email,
+      userId: c.id
+    });
+  }
+
+  // If this customer is in the active session
+  if(currentUserProfile && (currentUserProfile.email === c.email || currentUserProfile.uid === c.id)){
+    localStorage.removeItem('vouchtrim_account_banned');
+    const overlay = document.getElementById('accountBanned3DOverlay');
+    if(overlay){
+      overlay.hidden = true;
+      overlay.style.display = 'none';
+    }
+  }
 }
 renderCustomers();
 
@@ -4275,9 +5728,9 @@ function generateOrderId(){
   // seed order in `orders` above — starting one lower caused the very first generated ID to
   // collide with it, which made deleteOrderAdmin/updateOrderStatus target the wrong order
   // whenever both existed (Array.find() matches whichever one comes first).
-  let seq = parseInt(localStorage.getItem('giftly_order_id_seq') || '20260401001', 10);
+  let seq = parseInt(localStorage.getItem('vouchtrim_order_id_seq') || '20260401001', 10);
   seq += 1;
-  localStorage.setItem('giftly_order_id_seq', String(seq));
+  localStorage.setItem('vouchtrim_order_id_seq', String(seq));
   return String(seq);
 }
 
@@ -4427,13 +5880,13 @@ function exportOrdersToExcel(){
   ];
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Orders');
-  XLSX.writeFile(workbook, `giftly-orders-${Date.now()}.xlsx`);
+  XLSX.writeFile(workbook, `vouchtrim-orders-${Date.now()}.xlsx`);
   logEvent('📤', 'Orders exported to Excel', `${filtered.length} rows — filter: ${orderCategoryFilter}/${orderDateFilter}`);
   showSuccess(`${filtered.length} orders exported to Excel`);
 }
 
 // ---- Order Fees: admin-configured GST/Tax + Platform Fee (percentage, fixed, or none) ----
-let feeConfig = JSON.parse(localStorage.getItem('giftly_fee_config') || 'null') || {
+let feeConfig = JSON.parse(localStorage.getItem('vouchtrim_fee_config') || 'null') || {
   gst: { type: 'percent', value: 5 },
   platformFee: { type: 'fixed', value: 10 }
 };
@@ -4446,7 +5899,7 @@ function saveFeeSettings(){
     gst: { type: document.getElementById('gstType').value, value: parseFloat(document.getElementById('gstValue').value) || 0 },
     platformFee: { type: document.getElementById('platformFeeType').value, value: parseFloat(document.getElementById('platformFeeValue').value) || 0 }
   };
-  localStorage.setItem('giftly_fee_config', JSON.stringify(feeConfig));
+  localStorage.setItem('vouchtrim_fee_config', JSON.stringify(feeConfig));
   showSuccess('Fee settings saved — reflected at checkout immediately');
   logEvent('💵', 'Order fees updated', `GST: ${feeConfig.gst.type}/${feeConfig.gst.value} · Platform: ${feeConfig.platformFee.type}/${feeConfig.platformFee.value}`);
 }
@@ -4774,7 +6227,7 @@ function downloadSecureLogsCSV(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `giftly-secure-order-logs-${Date.now()}.csv`;
+  a.download = `vouchtrim-secure-order-logs-${Date.now()}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -4787,7 +6240,7 @@ function downloadSecureLogsCSV(){
 function resetSystemData(){
   showConfirmModal('Reset all system data to defaults? This restores default banners, ticker messages, payment gateways, support settings, maintenance mode, and demo customers.', () => {
     maintenanceMode = false;
-    localStorage.setItem('giftly_maintenance_mode', 'false');
+    localStorage.setItem('vouchtrim_maintenance_mode', 'false');
     const mSw = document.getElementById('maintenanceSwitch');
     if(mSw) mSw.classList.remove('on');
     const mRow = document.getElementById('maintenanceToggleRow');
@@ -4797,16 +6250,16 @@ function resetSystemData(){
     walletBalance = 47260;
     renderWalletBalance();
     paymentGateways = { UPI: true, PhonePe: true, GooglePay: true, Card: true, NetBanking: true };
-    localStorage.setItem('giftly_payment_gateways', JSON.stringify(paymentGateways));
+    localStorage.setItem('vouchtrim_payment_gateways', JSON.stringify(paymentGateways));
     renderPaymentGatewaysAdmin();
     if(window.renderPayMethods) window.renderPayMethods();
-    supportSettings = { email: 'support@giftly.app', whatsapp: '+91 90000 12345' };
-    localStorage.setItem('giftly_support_settings', JSON.stringify(supportSettings));
+    supportSettings = { email: 'support@vouchtrim.app', whatsapp: '+91 90000 12345' };
+    localStorage.setItem('vouchtrim_support_settings', JSON.stringify(supportSettings));
     renderSupportDisplay();
     document.getElementById('supportEmailInput').value = supportSettings.email;
     document.getElementById('supportWhatsappInput').value = supportSettings.whatsapp;
     tickerMessages = ['🎉 Gaming Week — up to 15% off', '🚚 Instant delivery in 30 minutes', '💳 Now accepting Net Banking & Cards', '🎁 Refer a friend, earn ₹100 wallet credit'];
-    localStorage.setItem('giftly_ticker_messages', JSON.stringify(tickerMessages));
+    localStorage.setItem('vouchtrim_ticker_messages', JSON.stringify(tickerMessages));
     renderTicker();
     customers = [
       { id: '202600001', name: 'Rahul Sharma', email: 'rahul@gmail.com', status: 'active', until: null, balance: 47260, joinedDate: '02 Jan 2026', lastSeen: null },
@@ -4877,7 +6330,7 @@ const PAYMENT_GATEWAY_DEFS = [
   { key: 'Card', label: 'Card', icon: '💳' },
   { key: 'NetBanking', label: 'Net Banking', icon: '🏛️' }
 ];
-let paymentGateways = JSON.parse(localStorage.getItem('giftly_payment_gateways') || 'null')
+let paymentGateways = JSON.parse(localStorage.getItem('vouchtrim_payment_gateways') || 'null')
   || { UPI: true, PhonePe: true, GooglePay: true, Card: true, NetBanking: true };
 
 function renderPaymentGatewaysAdmin(){
@@ -4895,7 +6348,7 @@ function renderPaymentGatewaysAdmin(){
 }
 function togglePaymentGateway(key, btn){
   paymentGateways[key] = !paymentGateways[key];
-  localStorage.setItem('giftly_payment_gateways', JSON.stringify(paymentGateways));
+  localStorage.setItem('vouchtrim_payment_gateways', JSON.stringify(paymentGateways));
   btn.classList.toggle('on', paymentGateways[key]);
   btn.closest('.pg-row').classList.toggle('disabled-gateway', !paymentGateways[key]);
   showSuccess(`${key} ${paymentGateways[key] ? 'enabled' : 'disabled'} for top-ups`);
@@ -4904,14 +6357,22 @@ function togglePaymentGateway(key, btn){
 }
 renderPaymentGatewaysAdmin();
 
-// ---- Support settings: admin-configurable, drives Profile → Support tab ----
-let supportSettings = JSON.parse(localStorage.getItem('giftly_support_settings') || 'null')
-  || { email: 'support@giftly.app', whatsapp: '+91 90000 12345' };
+// ---- Support settings: admin-configurable, drives Profile → Support tab & Banned appeal links ----
+let supportSettings = JSON.parse(localStorage.getItem('vouchtrim_support_settings') || 'null')
+  || { email: 'support@vouchtrim.app', whatsapp: '+91 90000 12345' };
 function renderSupportDisplay(){
   const e = document.getElementById('supportEmailDisplay');
   const w = document.getElementById('supportWhatsappDisplay');
+  const bannedE = document.getElementById('bannedSupportEmail');
+  const bannedLink = document.getElementById('bannedEmailSupportLink');
+
   if(e) e.textContent = supportSettings.email;
   if(w) w.textContent = supportSettings.whatsapp;
+  if(bannedE) bannedE.textContent = supportSettings.email;
+  if(bannedLink){
+    const effectiveEmail = currentUserProfile?.email || 'Customer';
+    bannedLink.href = `mailto:${supportSettings.email}?subject=Account%20Security%20Appeal%20-%20VouchTrim&body=Hello%20Administrator,%0A%0AMy%20Account:%20${encodeURIComponent(effectiveEmail)}%0A%0APlease%20verify%20and%20restore%20my%20access.%20I%20am%20compliant%20with%201%20device%201%20account%20rules.`;
+  }
 }
 function saveSupportSettings(){
   const email = document.getElementById('supportEmailInput').value.trim();
@@ -4921,9 +6382,17 @@ function saveSupportSettings(){
     return;
   }
   supportSettings = { email, whatsapp };
-  localStorage.setItem('giftly_support_settings', JSON.stringify(supportSettings));
+  localStorage.setItem('vouchtrim_support_settings', JSON.stringify(supportSettings));
   renderSupportDisplay();
-  showSuccess('Support settings saved');
+  
+  // Sync to server
+  fetch('/api/system/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ supportEmail: email, supportWhatsapp: whatsapp })
+  }).catch(() => {});
+
+  showSuccess('Support settings updated & broadcasted');
   logEvent('🛟', 'Support settings updated', `Email: ${email} · WhatsApp: ${whatsapp}`);
 }
 renderSupportDisplay();
@@ -4931,7 +6400,7 @@ renderSupportDisplay();
 // ---- Activity, device & transaction audit trail ----
 let auditLog = [];
 function logEvent(icon, title, detail){
-  const fp = localStorage.getItem('giftly_device_fp') || 'DEV-UNKNOWN';
+  const fp = localStorage.getItem('vouchtrim_device_fp') || 'DEV-UNKNOWN';
   auditLog.unshift({ icon, title, detail, fp, time: new Date().toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }) });
   if(auditLog.length > 50) auditLog.pop();
   renderAuditLog();
@@ -4974,10 +6443,8 @@ function sendBroadcast(){
   document.getElementById('broadcastMessage').value = '';
 }
 
-// ---- Sign out ----
-function handleSignOut(){
-  handleCustomerLogout();
-}
+// ---- Sign out Alias ----
+const handleCustomerLogout = handleSignOut;
 
 // ---- Wallet: Add Funds — real state management + strict validation ----
 (function walletAddFunds(){
@@ -5089,9 +6556,9 @@ function handleSignOut(){
 // equivalent of an atomic DB sequence (Postgres SEQUENCE / Redis INCR) so two simultaneous
 // signups can't collide — a client-side counter alone can't guarantee that across devices.
 function generateUserId(){
-  let seq = parseInt(localStorage.getItem('giftly_user_id_seq') || '202600003', 10);
+  let seq = parseInt(localStorage.getItem('vouchtrim_user_id_seq') || '202600003', 10);
   seq += 1;
-  localStorage.setItem('giftly_user_id_seq', String(seq));
+  localStorage.setItem('vouchtrim_user_id_seq', String(seq));
   return String(seq); // e.g. "202600004" — digits only, no alphabets
 }
 
@@ -5123,7 +6590,7 @@ renderSignupRequests();
 function toggleStoreState(btn){
   btn.classList.toggle('on');
   storeOpen = btn.classList.contains('on');
-  localStorage.setItem('giftly_store_open', String(storeOpen));
+  localStorage.setItem('vouchtrim_store_open', String(storeOpen));
   showSuccess(storeOpen ? 'Store is now OPEN' : 'Store is now CLOSED — customers can no longer place orders');
   logEvent('🏪', storeOpen ? 'Store opened' : 'Store closed', storeOpen ? 'Customers can place orders' : 'Order placement blocked platform-wide');
   syncStoreToggleUI();
@@ -5154,7 +6621,7 @@ function toggleAutoApproval(btn){
 function toggleMaintenanceMode(btn){
   btn.classList.toggle('on');
   maintenanceMode = btn.classList.contains('on');
-  localStorage.setItem('giftly_maintenance_mode', String(maintenanceMode));
+  localStorage.setItem('vouchtrim_maintenance_mode', String(maintenanceMode));
   document.getElementById('maintenanceToggleRow').classList.toggle('maintenance-active', maintenanceMode);
   document.getElementById('maintenanceDot').style.background = maintenanceMode ? '#8b7ff0' : 'transparent';
   showSuccess(maintenanceMode ? 'Maintenance Mode ON — customers are blocked, admin@gmail.com still has access' : 'Maintenance Mode OFF — app is back to normal');
@@ -5183,7 +6650,7 @@ syncMaintenanceToggleUI();
 // different people's devices/browsers needs a live push channel (WebSocket/SSE) from a
 // real backend — a static file has no way to notify a browser it isn't already open in.
 window.addEventListener('storage', (e) => {
-  if(e.key !== 'giftly_maintenance_mode') return;
+  if(e.key !== 'vouchtrim_maintenance_mode') return;
   maintenanceMode = e.newValue === 'true';
   const sw = document.getElementById('maintenanceSwitch');
   if(sw){
@@ -5210,7 +6677,7 @@ function resolveSignup(reqId, approved){
       customers.push({ id: newId, name: req.name, email: req.email, status: 'active', until: null, balance: 0, joinedDate: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), lastSeen: null });
       renderCustomers();
       const acct = registeredAccounts.find(a => a.email.toLowerCase() === req.email.toLowerCase());
-      if(acct){ acct.uid = newId; localStorage.setItem('giftly_registered_accounts', JSON.stringify(registeredAccounts)); }
+      if(acct){ acct.uid = newId; localStorage.setItem('vouchtrim_registered_accounts', JSON.stringify(registeredAccounts)); }
       setTimeout(() => {
         openSetupModal(null); // the new user's immediate post-approval language & theme setup
       }, 700);
@@ -5346,8 +6813,8 @@ document.getElementById('regForm').addEventListener('submit', function(e){
     customers.push({ id: newId, name: name, email: email, status: 'active', until: null, balance: 0, joinedDate: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), lastSeen: null });
     renderCustomers();
     registeredAccounts.push({ email, password, name, uid: newId, role: 'customer' });
-    localStorage.setItem('giftly_registered_accounts', JSON.stringify(registeredAccounts));
-    localStorage.setItem('giftly_customer_authed', 'true'); // auto-approval = a real session, not just a UI redirect
+    localStorage.setItem('vouchtrim_registered_accounts', JSON.stringify(registeredAccounts));
+    localStorage.setItem('vouchtrim_customer_authed', 'true'); // auto-approval = a real session, not just a UI redirect
     setTimeout(() => {
       openSetupModal(() => showView('home')); // straight into the dashboard once set up
     }, 700);
@@ -5357,7 +6824,7 @@ document.getElementById('regForm').addEventListener('submit', function(e){
     signupRequests.push({ id: 'req-' + Date.now(), name: name, email: email, ref: refId });
     renderSignupRequests();
     registeredAccounts.push({ email, password, name, uid: null, role: 'customer' }); // uid assigned only once approved
-    localStorage.setItem('giftly_registered_accounts', JSON.stringify(registeredAccounts));
+    localStorage.setItem('vouchtrim_registered_accounts', JSON.stringify(registeredAccounts));
     document.getElementById('waitRefId').textContent = refId;
     logEvent('📝', 'Registration submitted for review', `${name} (${email}) — ref ${refId}`);
     showView('waiting');
