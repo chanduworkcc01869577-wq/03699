@@ -33,8 +33,72 @@ let systemSettings = {
   platformFeeType: 'fixed',
   platformFeeValue: 10,
   supportEmail: 'support@vouchtrim.app',
+  contactEmail: 'contact@vouchtrim.app',
   supportWhatsapp: '+91 90000 12345',
+  appTitle: 'VouchTrim',
+  appTagline: 'MORE DEALS. MORE SAVINGS.',
+  heroHeadline: 'Gift Cards Delivered in Minutes',
+  heroSubtitle: 'Instant checkout, zero payment failures & 100% verified codes',
+  liveDeliveryText: '1,840 gift cards delivered today — avg. speed 4 mins',
+  walletPromoText: 'Add funds to your wallet for instantaneous 1-click checkout',
+  termsNoticeText: 'By placing an order, you agree to digital voucher terms & instantaneous delivery policy.',
 };
+
+// Global Transactions store for platform-wide real-time tracking
+let globalTransactions = [
+  {
+    id: 'TXN-90214',
+    userId: '202600001',
+    userEmail: 'rahul.demo@gmail.com',
+    userName: 'Rahul Sharma',
+    amt: 5000,
+    type: 'credit',
+    method: 'UPI',
+    label: 'Wallet Top-up',
+    status: 'Success',
+    time: 'Today, 02:40 PM',
+    timestamp: Date.now() - 3600000 * 2,
+  },
+  {
+    id: 'TXN-90213',
+    userId: '202600001',
+    userEmail: 'rahul.demo@gmail.com',
+    userName: 'Rahul Sharma',
+    amt: 1500,
+    type: 'debit',
+    method: 'Order Checkout',
+    label: 'Amazon Shopping Voucher',
+    status: 'Success',
+    time: 'Today, 11:15 AM',
+    timestamp: Date.now() - 3600000 * 5,
+  },
+  {
+    id: 'TXN-90212',
+    userId: '202600002',
+    userEmail: 'priya.rao@gmail.com',
+    userName: 'Priya Rao',
+    amt: 1000,
+    type: 'credit',
+    method: 'PhonePe',
+    label: 'Wallet Top-up',
+    status: 'Success',
+    time: 'Yesterday, 04:20 PM',
+    timestamp: Date.now() - 86400000,
+  },
+  {
+    id: 'TXN-90211',
+    userId: '202600001',
+    userEmail: 'rahul.demo@gmail.com',
+    userName: 'Rahul Sharma',
+    amt: 500,
+    type: 'credit',
+    method: 'Admin Credit',
+    label: 'Promotional Reward Credit',
+    status: 'Success',
+    time: '12 Aug 2026, 06:30 PM',
+    timestamp: Date.now() - 86400000 * 6,
+  }
+];
 
 // Real user accounts store
 let users = [
@@ -52,10 +116,12 @@ let users = [
     lang: 'en',
     profileCompleted: true,
     status: 'active',
+    balance: 100000,
     registeredIp: '127.0.0.1',
     lastIp: '127.0.0.1',
     deviceFp: 'fp_admin_master',
-    joinedAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+    joinedDate: '01 Jan 2026',
+    joinedAt: new Date(Date.now() - 45 * 86400000).toISOString(),
     isImmutable: true,
   },
   {
@@ -67,17 +133,63 @@ let users = [
     phone: '+91 98765 43210',
     whatsapp: '+91 98765 43210',
     gender: 'Male',
-    dob: '1998-05-14',
+    dob: '15 Jan 1999',
     displayMode: 'dark',
     lang: 'en',
     profileCompleted: true,
     status: 'active',
+    balance: 47260,
     registeredIp: '127.0.0.1',
     lastIp: '127.0.0.1',
     deviceFp: 'fp_rahul_demo',
-    joinedAt: new Date(Date.now() - 7 * 86400000).toISOString(),
+    joinedDate: '02 Jan 2026',
+    joinedAt: new Date(Date.now() - 14 * 86400000).toISOString(),
     isImmutable: true,
   },
+  {
+    id: 3,
+    uid: '202600002',
+    name: 'Priya Rao',
+    email: 'priya.rao@gmail.com',
+    role: 'customer',
+    phone: '+91 98111 22334',
+    whatsapp: '+91 98111 22334',
+    gender: 'Female',
+    dob: '22 Aug 1997',
+    displayMode: 'light',
+    lang: 'te',
+    profileCompleted: true,
+    status: 'suspended',
+    balance: 0,
+    registeredIp: '49.36.128.9',
+    lastIp: '49.36.128.9',
+    deviceFp: 'DEV-2F98B110',
+    joinedDate: '18 Mar 2026',
+    joinedAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+    isImmutable: true,
+  },
+  {
+    id: 4,
+    uid: '202600003',
+    name: 'Sneha K',
+    email: 'sneha.k@gmail.com',
+    role: 'customer',
+    phone: '+91 97333 44556',
+    whatsapp: '+91 97333 44556',
+    gender: 'Female',
+    dob: '05 Nov 2001',
+    displayMode: 'dark',
+    lang: 'hi',
+    profileCompleted: true,
+    status: 'suspended',
+    balance: 0,
+    registeredIp: '103.21.58.14',
+    lastIp: '103.21.58.14',
+    deviceFp: 'DEV-7C21A93F',
+    joinedDate: '05 Jun 2026',
+    joinedAt: new Date(Date.now() - 20 * 86400000).toISOString(),
+    isImmutable: true,
+  }
 ];
 
 let suspendedUsers = new Map(); // email/uid -> { reason, suspendedAt, until }
@@ -167,6 +279,58 @@ io.on('connection', (socket) => {
   socket.on('admin:update_config', (config) => {
     systemSettings = { ...systemSettings, ...config };
     io.emit('system:config_changed', systemSettings);
+  });
+
+  // Admin updates editable app texts & contact info
+  socket.on('admin:update_texts', (texts) => {
+    systemSettings = { ...systemSettings, ...texts };
+    io.emit('system:config_changed', systemSettings);
+    io.emit('system:texts_updated', texts);
+  });
+
+  // Admin edits customer profile details
+  socket.on('admin:edit_customer', (data) => {
+    if(!data || !data.uid) return;
+    let u = users.find(x => x.uid === data.uid || x.email?.toLowerCase() === (data.email || '').toLowerCase());
+    if(u) {
+      if(data.name !== undefined) u.name = data.name;
+      if(data.email !== undefined) u.email = data.email;
+      if(data.phone !== undefined) u.phone = data.phone;
+      if(data.whatsapp !== undefined) u.whatsapp = data.whatsapp;
+      if(data.gender !== undefined) u.gender = data.gender;
+      if(data.dob !== undefined) u.dob = data.dob;
+      if(data.joinedDate !== undefined) u.joinedDate = data.joinedDate;
+      if(data.balance !== undefined) u.balance = Number(data.balance);
+      if(data.status !== undefined) u.status = data.status;
+      
+      // Broadcast profile update to the user and to admin lists
+      io.emit('user:profile_updated', u);
+      io.emit('admin:users_updated', { users });
+      broadcastLiveSessions();
+    }
+  });
+
+  // Real-time Transaction broadcast
+  socket.on('transaction:create', (txnData) => {
+    if(!txnData) return;
+    const newTxn = {
+      id: 'TXN-' + Math.floor(100000 + Math.random() * 900000),
+      userId: txnData.userId || '202600001',
+      userEmail: txnData.userEmail || 'rahul.demo@gmail.com',
+      userName: txnData.userName || 'Rahul Sharma',
+      amt: Number(txnData.amt) || 0,
+      type: txnData.type || 'credit',
+      method: txnData.method || 'UPI',
+      label: txnData.label || 'Wallet Transaction',
+      status: txnData.status || 'Success',
+      time: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+      timestamp: Date.now()
+    };
+    globalTransactions.unshift(newTxn);
+    if(globalTransactions.length > 200) globalTransactions.pop();
+    
+    // Broadcast transaction in real-time to everyone (Admin live feed & Customer wallet)
+    io.emit('transaction:new', newTxn);
   });
 
   // Admin suspends user
@@ -361,6 +525,76 @@ app.get('/api/admin/users', (req, res) => {
     activeCount: users.filter((u) => u.status === 'active').length,
     bannedCount: users.filter((u) => u.status === 'permanently_banned').length,
   });
+});
+
+// POST edit user profile (Admin only)
+app.post('/api/admin/users/:uid/edit', (req, res) => {
+  const { uid } = req.params;
+  const { name, email, phone, whatsapp, gender, dob, joinedDate, balance, status } = req.body;
+  
+  let user = users.find(u => u.uid === uid || u.id === Number(uid));
+  if(!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  if(name !== undefined) user.name = name;
+  if(email !== undefined) user.email = email;
+  if(phone !== undefined) user.phone = phone;
+  if(whatsapp !== undefined) user.whatsapp = whatsapp;
+  if(gender !== undefined) user.gender = gender;
+  if(dob !== undefined) user.dob = dob;
+  if(joinedDate !== undefined) user.joinedDate = joinedDate;
+  if(balance !== undefined) user.balance = Number(balance);
+  if(status !== undefined) user.status = status;
+
+  io.emit('user:profile_updated', user);
+  io.emit('admin:users_updated', { users });
+  broadcastLiveSessions();
+
+  res.json({ success: true, user });
+});
+
+// GET all transactions
+app.get('/api/transactions', (req, res) => {
+  res.json({
+    transactions: globalTransactions,
+    total: globalTransactions.length
+  });
+});
+
+// POST new transaction (and broadcast in real-time)
+app.post('/api/transactions', (req, res) => {
+  const { userId, userEmail, userName, amt, type, method, label, status } = req.body;
+  const newTxn = {
+    id: 'TXN-' + Math.floor(100000 + Math.random() * 900000),
+    userId: userId || '202600001',
+    userEmail: userEmail || 'rahul.demo@gmail.com',
+    userName: userName || 'Rahul Sharma',
+    amt: Number(amt) || 0,
+    type: type || 'credit',
+    method: method || 'UPI',
+    label: label || 'Wallet Transaction',
+    status: status || 'Success',
+    time: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+    timestamp: Date.now()
+  };
+
+  globalTransactions.unshift(newTxn);
+  if(globalTransactions.length > 200) globalTransactions.pop();
+
+  // If user balance needs update
+  const matchingUser = users.find(u => u.uid === newTxn.userId || u.email?.toLowerCase() === newTxn.userEmail.toLowerCase());
+  if(matchingUser) {
+    if(newTxn.type === 'credit') {
+      matchingUser.balance = (matchingUser.balance || 0) + newTxn.amt;
+    } else if(newTxn.type === 'debit') {
+      matchingUser.balance = Math.max(0, (matchingUser.balance || 0) - newTxn.amt);
+    }
+    io.emit('wallet:balance_sync', { uid: matchingUser.uid, balance: matchingUser.balance });
+  }
+
+  io.emit('transaction:new', newTxn);
+  res.json({ success: true, transaction: newTxn });
 });
 
 // GET security audit & VPN logs (Admin)

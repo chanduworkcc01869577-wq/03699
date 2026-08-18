@@ -249,12 +249,121 @@
     padding:7px 14px 7px 12px; border-radius:100px;
     flex-shrink:0; cursor:pointer;
     white-space:nowrap;
-    transition:all .15s ease;
+    position:relative;
+    transition:transform .2s cubic-bezier(0.2, 1.2, 0.3, 1), border-color .2s ease, box-shadow .2s ease;
   }
   .wallet-chip:hover{ border-color:var(--coral); }
   .wallet-chip svg{width:14px; height:14px; color:var(--coral-2); flex-shrink:0;}
   .wallet-chip .lbl{font-size:10px; color:var(--text-dim); line-height:1;}
   .wallet-chip .amt{font-family:var(--mono); font-size:13.5px; font-weight:600; color:var(--text); line-height:1.2; white-space:nowrap;}
+
+  /* ===== Wallet Balance Update Animations ===== */
+  .js-wallet-balance{
+    display:inline-block;
+    transition:color .25s ease, transform .25s cubic-bezier(0.2, 1.3, 0.3, 1);
+    will-change:transform, color;
+  }
+  .wallet-chip.wallet-pulse-up{
+    animation:walletChipPulseUp .85s cubic-bezier(0.2, 1.3, 0.3, 1);
+  }
+  .wallet-chip.wallet-pulse-down{
+    animation:walletChipPulseDown .85s cubic-bezier(0.2, 1.3, 0.3, 1);
+  }
+  .balance-card.wallet-card-pulse-up{
+    animation:walletCardPulseUp 1s cubic-bezier(0.2, 1.2, 0.3, 1);
+  }
+  .balance-card.wallet-card-pulse-down{
+    animation:walletCardPulseDown 1s cubic-bezier(0.2, 1.2, 0.3, 1);
+  }
+  .js-wallet-balance.pulse-text-up{
+    animation:walletTextPulseUp .85s cubic-bezier(0.2, 1.3, 0.3, 1);
+  }
+  .js-wallet-balance.pulse-text-down{
+    animation:walletTextPulseDown .85s cubic-bezier(0.2, 1.3, 0.3, 1);
+  }
+
+  @keyframes walletChipPulseUp{
+    0%{ transform:scale(1); box-shadow:0 0 0 0 rgba(47,209,128,0); border-color:rgba(255,107,69,.35); }
+    25%{ transform:scale(1.12); box-shadow:0 0 0 6px rgba(47,209,128,.35), 0 8px 20px -4px rgba(47,209,128,.4); border-color:var(--mint); }
+    60%{ transform:scale(1.03); box-shadow:0 0 0 3px rgba(47,209,128,.2); }
+    100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(47,209,128,0); border-color:rgba(255,107,69,.35); }
+  }
+  @keyframes walletChipPulseDown{
+    0%{ transform:scale(1); box-shadow:0 0 0 0 rgba(255,107,107,0); border-color:rgba(255,107,69,.35); }
+    25%{ transform:scale(1.1); box-shadow:0 0 0 6px rgba(255,107,107,.35), 0 8px 20px -4px rgba(255,107,107,.4); border-color:#ff6b6b; }
+    60%{ transform:scale(0.97); box-shadow:0 0 0 3px rgba(255,107,107,.2); }
+    100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(255,107,107,0); border-color:rgba(255,107,69,.35); }
+  }
+  @keyframes walletCardPulseUp{
+    0%{ transform:scale(1); box-shadow:0 10px 30px -10px rgba(255,107,69,.4); }
+    30%{ transform:scale(1.025); box-shadow:0 0 0 4px rgba(47,209,128,.6), 0 20px 44px -10px rgba(47,209,128,.55); }
+    100%{ transform:scale(1); box-shadow:0 10px 30px -10px rgba(255,107,69,.4); }
+  }
+  @keyframes walletCardPulseDown{
+    0%{ transform:scale(1); box-shadow:0 10px 30px -10px rgba(255,107,69,.4); }
+    30%{ transform:scale(0.985); box-shadow:0 0 0 4px rgba(255,107,107,.6), 0 20px 44px -10px rgba(255,90,90,.55); }
+    100%{ transform:scale(1); box-shadow:0 10px 30px -10px rgba(255,107,69,.4); }
+  }
+  @keyframes walletTextPulseUp{
+    0%{ transform:scale(1); color:inherit; }
+    25%{ transform:scale(1.2); color:#2fd180 !important; text-shadow:0 0 16px rgba(47,209,128,.7); }
+    60%{ transform:scale(1.05); color:#2fd180; }
+    100%{ transform:scale(1); color:inherit; text-shadow:none; }
+  }
+  @keyframes walletTextPulseDown{
+    0%{ transform:scale(1); color:inherit; }
+    25%{ transform:scale(1.15); color:#ff5a5a !important; text-shadow:0 0 16px rgba(255,90,90,.7); }
+    60%{ transform:scale(0.97); color:#ff6b6b; }
+    100%{ transform:scale(1); color:inherit; text-shadow:none; }
+  }
+
+  /* Floating Delta Badge */
+  .floating-balance-delta{
+    position:absolute;
+    pointer-events:none;
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:12px;
+    padding:3px 9px;
+    border-radius:100px;
+    z-index:60;
+    white-space:nowrap;
+    box-shadow:0 8px 20px rgba(0,0,0,.35);
+  }
+  .floating-balance-delta.chip-pos{
+    top:-14px; right:0;
+  }
+  .floating-balance-delta.card-pos{
+    top:20px; right:20px;
+    font-size:14px;
+    padding:5px 12px;
+  }
+  .floating-balance-delta.delta-credit{
+    background:#2fd180;
+    color:#033417;
+    border:1.5px solid #fff;
+    animation:deltaFloatUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .floating-balance-delta.delta-debit{
+    background:#ff5a5a;
+    color:#fff;
+    border:1.5px solid rgba(255,255,255,.6);
+    animation:deltaFloatDown 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes deltaFloatUp{
+    0%{ opacity:0; transform:translateY(10px) scale(0.6); }
+    20%{ opacity:1; transform:translateY(-6px) scale(1.15); }
+    40%{ transform:translateY(-14px) scale(1); }
+    75%{ opacity:1; transform:translateY(-24px) scale(1); }
+    100%{ opacity:0; transform:translateY(-36px) scale(0.9); }
+  }
+  @keyframes deltaFloatDown{
+    0%{ opacity:0; transform:translateY(-6px) scale(0.6); }
+    20%{ opacity:1; transform:translateY(8px) scale(1.15); }
+    40%{ transform:translateY(18px) scale(1); }
+    75%{ opacity:1; transform:translateY(28px) scale(1); }
+    100%{ opacity:0; transform:translateY(40px) scale(0.9); }
+  }
   
   @media (max-width:640px){
     .topbar{ padding:10px 14px; gap:8px; min-height:56px; }
@@ -441,15 +550,207 @@
   }
   .wa-note b{color:var(--mint); font-weight:700;}
 
-  /* ===== Cart view ===== */
-  .empty-state{
-    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
-    padding:90px 20px 40px; gap:16px;
+  /* ===== 3D Cart Review Experience ===== */
+  .cr3d-wrapper{max-width:1080px; margin:0 auto; padding:4px 0 36px; perspective:1400px;}
+  .cr3d-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;}
+  .cr3d-title-group h2{font-family:var(--display); font-size:22px; font-weight:700; display:flex; align-items:center; gap:10px; margin:0;}
+  .cr3d-status-pill{
+    display:inline-flex; align-items:center; gap:6px; background:rgba(255,107,69,.12);
+    border:1px solid rgba(255,107,69,.28); color:var(--coral-2); font-size:11.5px; font-weight:700;
+    padding:4px 12px; border-radius:100px; box-shadow:0 0 16px rgba(255,107,69,.12);
   }
-  .empty-ic{width:88px; height:88px; border-radius:50%; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center;}
-  .empty-ic svg{width:36px; height:36px; color:#4fb3d9;}
-  .empty-state h3{font-family:var(--display); font-size:19px; font-weight:600;}
-  .empty-state p{font-size:13.5px; color:var(--text-dim); max-width:280px;}
+  .cr3d-status-dot{width:7px; height:7px; border-radius:50%; background:var(--coral); box-shadow:0 0 8px var(--coral); animation:cr3dPulse 1.8s infinite;}
+  @keyframes cr3dPulse{0%,100%{transform:scale(1); opacity:1;} 50%{transform:scale(1.4); opacity:.6;}}
+  
+  .cr3d-grid{display:grid; grid-template-columns:1.15fr 0.85fr; gap:22px; align-items:start;}
+  @media (max-width:920px){ .cr3d-grid{grid-template-columns:1fr;} }
+
+  /* 3D Holographic Voucher Preview */
+  .cr3d-card-stage{perspective:1200px; margin-bottom:18px; user-select:none;}
+  .cr3d-card-3d{
+    width:100%; height:210px; border-radius:20px; position:relative;
+    transform-style:preserve-3d; transition:transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
+    box-shadow:0 20px 40px -15px rgba(0,0,0,.45), 0 0 24px rgba(139,92,246,.15);
+  }
+  .cr3d-card-3d.flipped{transform:rotateY(180deg);}
+  .cr3d-card-face{
+    position:absolute; inset:0; border-radius:20px; padding:20px 22px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    border:1px solid rgba(255,255,255,.18); overflow:hidden;
+  }
+  .cr3d-card-front{
+    background:linear-gradient(135deg, #181534 0%, #29245e 45%, #4c1d95 100%);
+    color:#fff;
+  }
+  .cr3d-card-back{
+    background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color:#fff; transform:rotateY(180deg);
+  }
+  .cr3d-holo-shine{
+    position:absolute; inset:-100%;
+    background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.15) 45%, rgba(255,107,69,.25) 50%, rgba(139,92,246,.3) 55%, rgba(47,209,128,.2) 60%, transparent 70%);
+    transform:rotate(-25deg); pointer-events:none; mix-blend-mode:screen; transition:transform .15s ease-out;
+  }
+  .cr3d-chip{
+    width:42px; height:30px; border-radius:7px;
+    background:linear-gradient(135deg, #f59e0b, #d97706); border:1px solid #fbbf24;
+    position:relative; overflow:hidden; box-shadow:inset 0 1px 2px rgba(255,255,255,.4), 0 2px 8px rgba(0,0,0,.3);
+  }
+  .cr3d-chip::after{
+    content:''; position:absolute; inset:0;
+    background:repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(0,0,0,.2) 8px, rgba(0,0,0,.2) 10px);
+  }
+  .cr3d-card-brand-row{display:flex; align-items:center; justify-content:space-between; position:relative; z-index:2;}
+  .cr3d-brand-badge{
+    display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.12);
+    backdrop-filter:blur(8px); padding:5px 12px; border-radius:100px; font-size:12.5px;
+    font-weight:700; letter-spacing:.05em; border:1px solid rgba(255,255,255,.2);
+  }
+  .cr3d-card-num{
+    font-family:var(--mono); font-size:16px; letter-spacing:.18em;
+    color:rgba(255,255,255,.92); text-shadow:0 2px 4px rgba(0,0,0,.4); position:relative; z-index:2; margin-top:8px;
+  }
+  .cr3d-card-foot{display:flex; align-items:flex-end; justify-content:space-between; position:relative; z-index:2;}
+  .cr3d-card-val{font-family:var(--display); font-size:24px; font-weight:800; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.4);}
+  .cr3d-flip-btn{
+    font-size:11px; color:rgba(255,255,255,.85); display:inline-flex; align-items:center; gap:4px;
+    background:rgba(0,0,0,.35); padding:5px 11px; border-radius:100px; border:1px solid rgba(255,255,255,.15);
+    cursor:pointer; transition:background .15s ease, transform .15s ease;
+  }
+  .cr3d-flip-btn:hover{background:rgba(0,0,0,.55); transform:scale(1.05);}
+
+  /* 3D Item Review Stack */
+  .cr3d-items-list{display:flex; flex-direction:column; gap:12px; margin-bottom:16px;}
+  .cr3d-item-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:14px 16px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .2s ease;
+    transform-style:preserve-3d; position:relative;
+  }
+  .cr3d-item-card:hover{
+    transform:translateY(-2px) scale(1.008); border-color:rgba(255,107,69,.4);
+    box-shadow:0 12px 28px -10px rgba(0,0,0,.3);
+  }
+  .cr3d-item-art{
+    width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:24px; flex-shrink:0; box-shadow:0 6px 14px -4px rgba(0,0,0,.3); position:relative;
+  }
+  .cr3d-item-info{flex:1; min-width:0;}
+  .cr3d-item-brand{font-size:10.5px; font-weight:700; letter-spacing:.06em; color:var(--text-dim); text-transform:uppercase; margin-bottom:2px;}
+  .cr3d-item-title{font-size:14px; font-weight:700; color:var(--text); margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .cr3d-item-prices{display:flex; align-items:center; gap:8px;}
+  .cr3d-item-now{font-family:var(--mono); font-size:14.5px; font-weight:700; color:var(--coral-2);}
+  .cr3d-item-was{font-family:var(--mono); font-size:11.5px; color:var(--text-faint); text-decoration:line-through;}
+  .cr3d-item-off{font-size:10px; font-weight:700; color:var(--mint); background:rgba(47,209,128,.12); border:1px solid rgba(47,209,128,.25); padding:1px 5px; border-radius:5px;}
+
+  .cr3d-qty-ctrl{display:flex; align-items:center; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:3px; gap:4px;}
+  .cr3d-qty-btn{
+    width:26px; height:26px; border-radius:8px; background:var(--surface); color:var(--text);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;
+    transition:all .15s ease; box-shadow:0 1px 3px rgba(0,0,0,.1);
+  }
+  .cr3d-qty-btn:hover{background:var(--coral); color:#fff; transform:scale(1.08);}
+  .cr3d-qty-btn:active{transform:scale(.92);}
+  .cr3d-qty-val{min-width:22px; text-align:center; font-family:var(--mono); font-size:12.5px; font-weight:700;}
+  .cr3d-del-btn{
+    width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim); transition:all .15s ease; cursor:pointer;
+  }
+  .cr3d-del-btn:hover{background:rgba(255,90,90,.15); color:#ff5a5a; transform:scale(1.1);}
+
+  /* 3D Trust Badges */
+  .cr3d-trust-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
+  .cr3d-trust-box{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 10px;
+    text-align:center; transition:transform .2s ease;
+  }
+  .cr3d-trust-box:hover{transform:translateY(-2px); border-color:rgba(139,92,246,.35);}
+  .cr3d-trust-ic{font-size:18px; margin-bottom:3px;}
+  .cr3d-trust-title{font-size:11px; font-weight:700; color:var(--text);}
+  .cr3d-trust-desc{font-size:9.5px; color:var(--text-dim);}
+
+  /* 3D Order Summary & Checkout Panel */
+  .cr3d-summary-panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:22px;
+    position:sticky; top:86px; box-shadow:0 16px 36px -12px rgba(0,0,0,.25); transform-style:preserve-3d;
+  }
+  .cr3d-summary-title{font-family:var(--display); font-size:16.5px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;}
+  
+  .cr3d-promo-box{display:flex; gap:8px; margin-bottom:14px;}
+  .cr3d-promo-input{
+    flex:1; background:var(--surface-2); border:1px solid var(--border); border-radius:12px;
+    padding:9px 12px; color:var(--text); font-family:var(--mono); font-size:12px; text-transform:uppercase;
+    letter-spacing:.05em; outline:none; transition:border-color .2s ease;
+  }
+  .cr3d-promo-input:focus{border-color:var(--coral);}
+  .cr3d-promo-btn{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text); font-size:11.5px;
+    font-weight:700; padding:0 14px; border-radius:12px; transition:all .15s ease; cursor:pointer;
+  }
+  .cr3d-promo-btn:hover{background:var(--coral); color:#fff; border-color:var(--coral);}
+  
+  .cr3d-coupon-applied{
+    display:flex; align-items:center; justify-content:space-between; background:rgba(47,209,128,.12);
+    border:1px dashed rgba(47,209,128,.35); border-radius:10px; padding:6px 12px; font-size:11.5px;
+    color:var(--mint); font-weight:700; margin-bottom:14px;
+  }
+  .cr3d-coupon-rm{cursor:pointer; color:var(--text-dim); transition:color .15s ease;}
+  .cr3d-coupon-rm:hover{color:#ff5a5a;}
+
+  .cr3d-ledger{display:flex; flex-direction:column; gap:9px; margin-bottom:14px; padding-bottom:14px; border-bottom:1px dashed var(--border);}
+  .cr3d-ledger-row{display:flex; align-items:center; justify-content:space-between; font-size:12.5px; color:var(--text-dim);}
+  .cr3d-ledger-row .val{font-family:var(--mono); font-weight:600; color:var(--text);}
+  .cr3d-ledger-total{font-size:14.5px; font-weight:700; color:var(--text); padding-top:4px;}
+  .cr3d-ledger-total .val{font-family:var(--display); font-size:20px; font-weight:800; color:var(--coral-2);}
+
+  .cr3d-wallet-review{background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;}
+  .cr3d-wallet-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+  .cr3d-wallet-avail{font-size:11px; color:var(--text-dim);}
+  .cr3d-wallet-num{font-family:var(--mono); font-weight:700; font-size:13px; color:var(--mint);}
+  .cr3d-wallet-sim{display:flex; align-items:center; justify-content:space-between; font-size:11px; color:var(--text-faint); padding-top:5px; border-top:1px solid rgba(255,255,255,.06);}
+
+  .cr3d-terms-box{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px;
+    max-height:85px; overflow-y:auto; font-size:11px; color:var(--text-dim); line-height:1.5; margin-bottom:8px;
+  }
+  .cr3d-terms-hint{font-size:10px; color:var(--coral-2); font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:4px;}
+  .cr3d-terms-hint.done{color:var(--mint);}
+
+  .cr3d-confirm-btn{
+    width:100%; background:linear-gradient(135deg, var(--coral), var(--coral-2)); color:#fff;
+    font-weight:700; font-size:14.5px; padding:14px 18px; border-radius:14px; display:flex;
+    align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 14px 30px -10px rgba(255,107,69,.6), inset 0 1px 0 rgba(255,255,255,.3);
+    transition:all .2s cubic-bezier(.2,.8,.2,1); cursor:pointer; position:relative; overflow:hidden;
+  }
+  .cr3d-confirm-btn:hover{transform:translateY(-2px) scale(1.01); box-shadow:0 18px 36px -10px rgba(255,107,69,.75);}
+  .cr3d-confirm-btn:active{transform:translateY(1px) scale(.98);}
+  .cr3d-confirm-btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  /* 3D Empty Cart State */
+  .cr3d-empty-wrap{text-align:center; padding:50px 20px 30px; max-width:540px; margin:0 auto;}
+  .cr3d-empty-stage{width:120px; height:120px; margin:0 auto 20px; perspective:600px; position:relative;}
+  .cr3d-empty-box{
+    width:100%; height:100%; border-radius:28px; background:linear-gradient(135deg, rgba(255,107,69,.15), rgba(139,92,246,.2));
+    border:1px solid rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; font-size:52px;
+    box-shadow:0 20px 40px -12px rgba(0,0,0,.35), 0 0 30px rgba(255,107,69,.15);
+    animation:cr3dFloat 3.5s ease-in-out infinite;
+  }
+  @keyframes cr3dFloat{0%,100%{transform:translateY(0) rotateX(8deg) rotateY(-8deg);} 50%{transform:translateY(-12px) rotateX(-8deg) rotateY(8deg);}}
+  .cr3d-empty-shadow{
+    width:80px; height:14px; background:radial-gradient(ellipse at center, rgba(0,0,0,.4) 0%, transparent 70%);
+    margin:-10px auto 18px; border-radius:50%; animation:cr3dShadow 3.5s ease-in-out infinite;
+  }
+  @keyframes cr3dShadow{0%,100%{transform:scale(1); opacity:.6;} 50%{transform:scale(.7); opacity:.2;}}
+  .cr3d-quick-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:20px; text-align:left;}
+  @media (max-width:500px){ .cr3d-quick-grid{grid-template-columns:1fr;} }
+  .cr3d-quick-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px;
+    display:flex; align-items:center; gap:10px; cursor:pointer; transition:all .2s ease;
+  }
+  .cr3d-quick-card:hover{transform:translateY(-2px); border-color:var(--coral); box-shadow:0 8px 18px -6px rgba(0,0,0,.25);}
+
   .btn-coral{
     background:linear-gradient(135deg, var(--coral), var(--coral-2)); color:#fff; font-weight:600;
     font-size:14px; padding:13px 26px; border-radius:100px; margin-top:6px; transition:transform .15s ease;
@@ -1617,7 +1918,19 @@
     display:flex; align-items:center; gap:8px;
   }
   .vt-gender-grid{
-    display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:4px;
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:4px;
+  }
+  .vt-lang-grid{
+    display:flex; gap:6px; margin:0;
+  }
+  select, select.gw-select, select.cust-select, select.sel-input{
+    background-color:var(--surface-2); color:var(--text);
+  }
+  select option, select.gw-select option, select.cust-select option, select.sel-input option{
+    background-color:#181926; color:#f3f4f6; padding:8px 12px;
+  }
+  html.light select option, html.light select.gw-select option, html.light select.cust-select option, html.light select.sel-input option{
+    background-color:#ffffff; color:#111827;
   }
   .vt-gender-chip{
     background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
@@ -1945,8 +2258,6 @@
           <div class="vt-gender-grid" id="onboardGenderGroup">
             <button type="button" class="vt-gender-chip active" data-gender="Male" onclick="setOnboardGender('Male', this)">Male</button>
             <button type="button" class="vt-gender-chip" data-gender="Female" onclick="setOnboardGender('Female', this)">Female</button>
-            <button type="button" class="vt-gender-chip" data-gender="Other" onclick="setOnboardGender('Other', this)">Other</button>
-            <button type="button" class="vt-gender-chip" data-gender="Undisclosed" onclick="setOnboardGender('Undisclosed', this)">Private</button>
           </div>
         </div>
 
@@ -2175,13 +2486,20 @@
         <h2 id="cdName">—</h2>
         <p id="cdEmailId">—</p>
       </div>
-      <button class="icon-btn" onclick="document.getElementById('customerDetailOverlay').hidden = true;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="cust-reactivate" id="cdEditBtn" style="padding:6px 12px; font-size:12px;" onclick="openEditCustomerModal(this.dataset.uid)">✏️ Edit Customer</button>
+        <button class="icon-btn" onclick="document.getElementById('customerDetailOverlay').hidden = true;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
     </div>
 
     <div class="cd-stat-row">
       <div class="cd-stat"><span class="cd-stat-label">Status</span><span id="cdStatus" class="cd-stat-val">—</span></div>
       <div class="cd-stat"><span class="cd-stat-label">Last seen</span><span id="cdLastSeen" class="cd-stat-val">—</span></div>
       <div class="cd-stat"><span class="cd-stat-label">Wallet balance</span><span id="cdBalance" class="cd-stat-val">—</span></div>
+    </div>
+    <div style="font-size:12px; color:var(--text-dim); margin-top:8px; display:flex; justify-content:space-between;">
+      <span>Joined: <strong id="cdJoinedDate" style="color:var(--text);">—</strong></span>
+      <span>Phone: <strong id="cdPhone" style="color:var(--text);">—</strong></span>
     </div>
     <p class="cd-datasrc" id="cdDataSrcNote"></p>
 
@@ -2199,6 +2517,80 @@
       <h4>Live Activity Log</h4>
       <div id="cdActivity" class="cd-list"></div>
     </div>
+  </div>
+</div>
+
+<!-- EDIT CUSTOMER PROFILE MODAL (Admin) -->
+<div class="order-success-overlay" id="editCustomerModal" hidden style="z-index:99999;">
+  <div class="os-card" style="max-width:520px; text-align:left; max-height:90vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div>
+        <h2 style="font-size:18px; margin:0; font-family:var(--display);">Edit Customer Profile</h2>
+        <p class="sub" style="margin:2px 0 0; font-size:12px;">Admin override for customer account details</p>
+      </div>
+      <button class="icon-btn" type="button" onclick="closeEditCustomerModal()" style="width:32px; height:32px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="editCustomerForm" onsubmit="handleEditCustomerSubmit(event)">
+      <input type="hidden" id="editCustUid">
+      <div class="reg-grid">
+        <div class="reg-field-wrap">
+          <label>Full Name</label>
+          <div class="adl-field"><input type="text" id="editCustName" required></div>
+        </div>
+        <div class="reg-field-wrap">
+          <label>Email Address</label>
+          <div class="adl-field"><input type="email" id="editCustEmail" required></div>
+        </div>
+      </div>
+      <div class="reg-grid" style="margin-top:8px;">
+        <div class="reg-field-wrap">
+          <label>Mobile Number</label>
+          <div class="adl-field"><input type="text" id="editCustPhone" placeholder="+91 98765 43210"></div>
+        </div>
+        <div class="reg-field-wrap">
+          <label>WhatsApp Number</label>
+          <div class="adl-field"><input type="text" id="editCustWhatsapp" placeholder="+91 98765 43210"></div>
+        </div>
+      </div>
+      <div class="reg-grid" style="margin-top:8px;">
+        <div class="reg-field-wrap">
+          <label>Gender</label>
+          <div class="adl-field">
+            <select class="gw-select" id="editCustGender" style="background:transparent; border:none; color:var(--text); width:100%;">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="reg-field-wrap">
+          <label>Date of Birth</label>
+          <div class="adl-field"><input type="text" id="editCustDob" placeholder="e.g. 15 Jan 1999"></div>
+        </div>
+      </div>
+      <div class="reg-grid" style="margin-top:8px;">
+        <div class="reg-field-wrap">
+          <label>Joining Date</label>
+          <div class="adl-field"><input type="text" id="editCustJoinedDate" placeholder="e.g. 02 Jan 2026"></div>
+        </div>
+        <div class="reg-field-wrap">
+          <label>Wallet Balance (₹)</label>
+          <div class="adl-field"><input type="number" id="editCustBalance" min="0" placeholder="47260"></div>
+        </div>
+      </div>
+      <div class="reg-field-wrap" style="margin-top:8px;">
+        <label>Account Status</label>
+        <div class="adl-field">
+          <select class="gw-select" id="editCustStatus" style="background:transparent; border:none; color:var(--text); width:100%;">
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" class="cust-reactivate" style="flex:1; padding:11px;" onclick="closeEditCustomerModal()">Cancel</button>
+        <button type="submit" class="btn-coral" style="flex:1; padding:11px;">Save Profile Changes</button>
+      </div>
+    </form>
   </div>
 </div>
 <div class="app">
@@ -2331,15 +2723,10 @@
       <p class="wa-note">Can't find what you need? <b>Chat with us on WhatsApp</b> for custom orders.</p>
     </section>
 
-    <!-- ===================== CART ===================== -->
+    <!-- ===================== CART (3D CART REVIEW) ===================== -->
     <section class="view" id="view-cart" hidden>
-      <div class="empty-state">
-        <div class="empty-ic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg>
-        </div>
-        <h3>Your cart is empty</h3>
-        <p>Browse categories and add products to your cart</p>
-        <a class="btn-coral" href="#" onclick="showView('browse');return false;">Browse Gift Cards</a>
+      <div id="cartContent">
+        <!-- Rendered dynamically by render3DCartReview() -->
       </div>
     </section>
 
@@ -2412,15 +2799,29 @@
       <!-- Details -->
       <div class="pf-panel" id="pf-details">
         <div class="sec-head" style="margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
-          <h3>Account &amp; Personal Details</h3>
+          <h3 data-i18n="profile.detailsTitle">Account &amp; Personal Details</h3>
           <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(47,209,128,.14); color:var(--mint); border:1px solid rgba(47,209,128,.3); font-size:11px; font-weight:700; padding:3px 10px; border-radius:100px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Verified &amp; Locked
           </span>
         </div>
         <p class="sub" style="margin-bottom:12px;">Mandatory profile details submitted during onboarding. To prevent fraud, verified details cannot be altered.</p>
+        
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--text);">Select App Language</div>
+            <div style="font-size:11px; color:var(--text-dim);">Changes the entire app interface instantly</div>
+          </div>
+          <div class="vt-lang-grid">
+            <button type="button" class="vt-gender-chip lang-pill-en" onclick="setLanguage('en')">English</button>
+            <button type="button" class="vt-gender-chip lang-pill-hi" onclick="setLanguage('hi')">हिंदी</button>
+            <button type="button" class="vt-gender-chip lang-pill-te" onclick="setLanguage('te')">తెలుగు</button>
+          </div>
+        </div>
+
         <div class="detail-grid">
           <div class="detail-row"><span class="k">Full Name</span><span class="v" id="detailFullName">Rahul Sharma</span></div>
           <div class="detail-row"><span class="k">User ID</span><span class="v" id="detailUserId">202600001</span></div>
+          <div class="detail-row"><span class="k">Joining Date</span><span class="v" id="detailJoinedDate" style="color:var(--mint); font-weight:700;">02 Jan 2026</span></div>
           <div class="detail-row"><span class="k">Google Email</span><span class="v" id="detailEmail">rahul.demo@gmail.com</span></div>
           <div class="detail-row"><span class="k">Mobile Number</span><span class="v" id="detailPhone">+91 98765 43210</span></div>
           <div class="detail-row"><span class="k">WhatsApp Number</span><span class="v" id="detailWhatsapp">+91 98765 43210</span></div>
@@ -2436,7 +2837,7 @@
 
       <!-- Orders -->
       <div class="pf-panel" id="pf-orders" hidden>
-        <div class="sec-head" style="margin-top:4px;"><h3>Order History</h3></div>
+        <div class="sec-head" style="margin-top:4px;"><h3 data-i18n="home.myOrders">Order History</h3></div>
         <div id="pfOrderHistoryList">
           <div class="dashed-empty">No orders yet — your purchases will appear here.</div>
         </div>
@@ -2444,45 +2845,47 @@
 
       <!-- Transactions -->
       <div class="pf-panel" id="pf-transactions" hidden>
-        <div class="sec-head" style="margin-top:4px;"><h3>Transaction History</h3></div>
+        <div class="sec-head" style="margin-top:4px;"><h3 data-i18n="wallet.txns">Transaction History</h3></div>
         <div id="txnListProfile"></div>
       </div>
 
       <!-- Wallet -->
       <div class="pf-panel" id="pf-wallet" hidden>
-        <div class="sec-head" style="margin-top:4px;"><h3>Wallet</h3></div>
+        <div class="sec-head" style="margin-top:4px;"><h3 data-i18n="nav.wallet">Wallet</h3></div>
         <div class="wallet-summary-row">
           <div>
-            <div style="font-size:12px; color:var(--text-dim);">Available balance</div>
+            <div style="font-size:12px; color:var(--text-dim);" data-i18n="wallet.available">Available balance</div>
             <div style="font-family:var(--display); font-size:26px; font-weight:700; margin-top:2px;"><span class="js-wallet-balance">₹47,260</span></div>
           </div>
-          <a class="btn-coral" style="padding:11px 20px; font-size:13px;" href="#" onclick="showView('wallet');return false;">Manage Wallet</a>
+          <a class="btn-coral" style="padding:11px 20px; font-size:13px;" href="#" onclick="showView('wallet');return false;" data-i18n="wallet.manage">Manage Wallet</a>
         </div>
       </div>
 
       <!-- Support -->
       <div class="pf-panel" id="pf-support" hidden>
-        <div class="sec-head" style="margin-top:4px;"><h3>Support</h3></div>
+        <div class="sec-head" style="margin-top:4px;"><h3 data-i18n="home.support">Support &amp; Helpdesk</h3></div>
         <div class="profile-list">
-          <div class="profile-row" style="cursor:pointer;" onclick="openWhatsAppSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg><span>Chat on WhatsApp · <span id="supportWhatsappDisplay" style="color:var(--text-dim); font-weight:500;">—</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
-          <div class="profile-row" style="cursor:pointer;" onclick="openEmailSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg><span>Email · <span id="supportEmailDisplay" style="color:var(--text-dim); font-weight:500;">—</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="profile-row" style="cursor:pointer;" onclick="openWhatsAppSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg><span>Chat on WhatsApp · <span id="supportWhatsappDisplay" style="color:var(--text-dim); font-weight:500;">+91 90000 12345</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="profile-row" style="cursor:pointer;" onclick="openEmailSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg><span>Support Email · <span id="supportEmailDisplay" style="color:var(--text-dim); font-weight:500;">support@vouchtrim.app</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="profile-row" style="cursor:pointer;" onclick="openContactEmailDirect()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Official Contact Email · <span id="contactEmailDisplay" style="color:var(--coral-2); font-weight:700;">contact@vouchtrim.app</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
           <div class="profile-row" style="cursor:pointer;" onclick="openFaqModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 1.7-2.8 3.3M12 16.5h.01"/></svg><span>FAQs</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
         </div>
-        <p class="sub" style="margin-top:14px;">These contact details are configured by our team and kept up to date.</p>
+        <p class="sub" style="margin-top:14px;">These contact details are configured live by our administration team.</p>
       </div>
 
       <!-- About Us -->
       <div class="pf-panel" id="pf-about" hidden>
-        <div class="sec-head" style="margin-top:4px;"><h3>About VouchTrim</h3></div>
+        <div class="sec-head" style="margin-top:4px;"><h3 data-i18n="profile.about">About VouchTrim</h3></div>
         <div style="background:linear-gradient(135deg, rgba(124,58,237,.14), rgba(124,58,237,.03)); border:1px solid rgba(124,58,237,.25); border-radius:18px; padding:20px; margin-bottom:18px; display:flex; align-items:center; gap:18px;">
           <div style="width:68px; height:68px; flex-shrink:0; filter:drop-shadow(0 6px 16px rgba(124,58,237,.4));" class="js-app-logo-slot"></div>
           <div>
             <div style="font-family:var(--display); font-size:21px; font-weight:800; letter-spacing:-0.4px;">Vouch<span style="color:#8B5CF6;">Trim</span></div>
-            <div style="font-size:10px; font-weight:700; color:var(--text-dim); letter-spacing:2px; margin-top:2px;">MORE DEALS. MORE SAVINGS.</div>
+            <div id="aboutTaglineDisplay" style="font-size:10px; font-weight:700; color:var(--text-dim); letter-spacing:2px; margin-top:2px;">MORE DEALS. MORE SAVINGS.</div>
             <div style="font-size:12px; color:var(--text-faint); margin-top:6px;">Official Instant Voucher &amp; Digital Gift Card Exchange</div>
+            <div style="font-size:12px; color:var(--coral-2); margin-top:4px; font-weight:600;">Contact: <span id="aboutContactEmail">contact@vouchtrim.app</span></div>
           </div>
         </div>
-        <p style="font-size:13.5px; color:var(--text-dim); line-height:1.7; max-width:520px;">
+        <p id="aboutDescriptionDisplay" style="font-size:13.5px; color:var(--text-dim); line-height:1.7; max-width:520px;">
           VouchTrim is a fast, secure marketplace for digital gift cards — food, gaming, streaming and shopping brands delivered straight to your inbox in as little as 30 minutes. Every purchase is backed by a wallet-based checkout so payments never fail.
         </p>
         <div style="display:flex; gap:16px; margin-top:16px;">
@@ -3030,23 +3433,62 @@
       </div>
 
       <div class="panel">
-        <h4>Support Settings</h4>
-        <p class="sub">This contact info is shown to customers on their Profile → Support tab.</p>
-        <div class="reg-field-wrap">
-          <label>Support email</label>
-          <div class="adl-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
-            <input type="text" id="supportEmailInput" value="support@vouchtrim.app">
+        <h4>App Content, Text Customization &amp; Contact Info</h4>
+        <p class="sub">Edit application texts, slogans, banners, and public contact information dynamically across the entire app.</p>
+        
+        <div class="reg-grid">
+          <div class="reg-field-wrap">
+            <label>App Tagline</label>
+            <div class="adl-field"><input type="text" id="appTaglineInput" value="MORE DEALS. MORE SAVINGS." placeholder="MORE DEALS. MORE SAVINGS."></div>
+          </div>
+          <div class="reg-field-wrap">
+            <label>Official Contact Email</label>
+            <div class="adl-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <input type="email" id="contactEmailInput" value="contact@vouchtrim.app" placeholder="contact@vouchtrim.app">
+            </div>
           </div>
         </div>
-        <div class="reg-field-wrap" style="margin-bottom:6px;">
-          <label>WhatsApp helpdesk number</label>
-          <div class="adl-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg>
-            <input type="text" id="supportWhatsappInput" value="+91 90000 12345">
+
+        <div class="reg-grid" style="margin-top:8px;">
+          <div class="reg-field-wrap">
+            <label>Support Email</label>
+            <div class="adl-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+              <input type="email" id="supportEmailInput" value="support@vouchtrim.app" placeholder="support@vouchtrim.app">
+            </div>
+          </div>
+          <div class="reg-field-wrap">
+            <label>WhatsApp Helpdesk Number</label>
+            <div class="adl-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg>
+              <input type="text" id="supportWhatsappInput" value="+91 90000 12345" placeholder="+91 90000 12345">
+            </div>
           </div>
         </div>
-        <button class="btn-coral" style="padding:11px 20px; font-size:13px; margin-top:10px;" onclick="saveSupportSettings()">Save Support Settings</button>
+
+        <div class="reg-field-wrap" style="margin-top:8px;">
+          <label>Home Hero Headline</label>
+          <div class="adl-field"><input type="text" id="heroHeadlineInput" value="Gift Cards Delivered in Minutes" placeholder="Gift Cards Delivered in Minutes"></div>
+        </div>
+
+        <div class="reg-field-wrap" style="margin-top:8px;">
+          <label>Home Hero Subtitle</label>
+          <div class="adl-field"><input type="text" id="heroSubtitleInput" value="Instant checkout, zero payment failures &amp; 100% verified codes" placeholder="Instant checkout, zero payment failures"></div>
+        </div>
+
+        <div class="reg-grid" style="margin-top:8px;">
+          <div class="reg-field-wrap">
+            <label>Live Delivery Counter Text</label>
+            <div class="adl-field"><input type="text" id="liveDeliveryTextInput" value="Delivery in 30 mins · 2,481 cards delivered today" placeholder="Delivery in 30 mins"></div>
+          </div>
+          <div class="reg-field-wrap">
+            <label>Wallet Promo Banner Text</label>
+            <div class="adl-field"><input type="text" id="walletPromoTextInput" value="Add funds to your wallet for instantaneous 1-click checkout" placeholder="Add funds to wallet"></div>
+          </div>
+        </div>
+
+        <button class="btn-coral" style="padding:11px 22px; font-size:13px; margin-top:12px;" onclick="saveAppTexts()">Save &amp; Broadcast App Texts</button>
       </div>
 
       <div class="panel">
@@ -3493,24 +3935,87 @@ try {
   });
 } catch(e) {}
 
-// ---- Early globals ----
-// Several features were added across separate edits and reference state that must exist
-// before any top-level render call runs. Declaring them here, before anything else executes,
-// avoids "Cannot access 'X' before initialization" (temporal dead zone) crashes that would
-// otherwise silently abort the rest of this script the first time the page loads.
+// ---- Early globals & foundational state ----
+let successTimer = null;
+let auditLog = [];
 let liveOrderCount = 0;
-let totalRevenue = 1183; // seed matches the pre-existing demo order already in Recent Orders
-let autoApprovalEnabled = false; // matches the "Automatic approval" switch default (off)
+let totalRevenue = 1183;
+let autoApprovalEnabled = false;
 let signupRequests = [
   { id: 'req-seed-1', name: 'Arjun Mehta', email: 'arjun.mehta@gmail.com', ref: '202600003' }
 ];
-let storeOpen = localStorage.getItem('vouchtrim_store_open') !== 'false'; // defaults true (open)
+let storeOpen = localStorage.getItem('vouchtrim_store_open') !== 'false';
 let maintenanceMode = localStorage.getItem('vouchtrim_maintenance_mode') === 'true';
 let lastViewBeforeLegal = 'login';
-let currentUserProfile = { name: 'Rahul Sharma', uid: '202600001', phone: '+91 98765 43210', email: 'rahul@gmail.com' };
+let currentUserProfile = { name: 'Rahul Sharma', uid: '202600001', phone: '+91 98765 43210', email: 'rahul@gmail.com', gender: 'Male', dob: '14 May 1998', joinedDate: '02 Jan 2026', balance: 47260 };
 let captchaSize = localStorage.getItem('vouchtrim_captcha_size') || 'small';
-let showDemoCredentials = localStorage.getItem('vouchtrim_show_demo_creds') !== 'false'; // default true
+let showDemoCredentials = localStorage.getItem('vouchtrim_show_demo_creds') !== 'false';
 let customLogo = localStorage.getItem('vouchtrim_custom_logo') || null;
+let clientIpAddress = '127.0.0.1';
+let allowDemoLogin = localStorage.getItem('vouchtrim_allow_demo_login') !== 'false';
+let activeLiveSessions = [];
+let vpnViolationsList = [];
+let pendingGoogleUser = null;
+let confirmModalCallback = null;
+let setupModalCallback = null;
+let cartItems = JSON.parse(localStorage.getItem('vouchtrim_cart_items') || 'null') || [];
+let appliedCoupon = null;
+let isVoucherFlipped = false;
+
+let walletBalance = 47260;
+let supportSettings = JSON.parse(localStorage.getItem('vouchtrim_support_settings') || 'null')
+  || { email: 'support@vouchtrim.app', whatsapp: '+91 90000 12345' };
+let paymentGateways = JSON.parse(localStorage.getItem('vouchtrim_payment_gateways') || 'null')
+  || { UPI: true, PhonePe: true, GooglePay: true, Card: true, NetBanking: true };
+let registeredAccounts = JSON.parse(localStorage.getItem('vouchtrim_registered_accounts') || 'null')
+  || [
+    { email: 'rahul.demo@gmail.com', password: 'demo123', name: 'Rahul Sharma', uid: '202600001', role: 'customer' },
+    { email: 'admin@gmail.com', password: 'admin123', name: 'Admin', uid: 'ADMIN', role: 'admin' }
+  ];
+
+let customers = [
+  { id: '202600001', name: 'Rahul Sharma', email: 'rahul@gmail.com', gender: 'Male', dob: '14 May 1998', phone: '+91 98765 43210', whatsapp: '+91 98765 43210', status: 'active', until: null, balance: 47260, joinedDate: '02 Jan 2026', lastSeen: null },
+  { id: '202600002', name: 'Priya Rao', email: 'priya.rao@gmail.com', gender: 'Female', dob: '22 Aug 1997', phone: '+91 98111 22334', whatsapp: '+91 98111 22334', status: 'suspended', until: null, balance: 0, joinedDate: '18 Mar 2026', lastSeen: '2 days ago' },
+  { id: '202600003', name: 'Sneha K', email: 'sneha.k@gmail.com', gender: 'Female', dob: '05 Nov 2001', phone: '+91 97333 44556', whatsapp: '+91 97333 44556', status: 'suspended', until: null, balance: 0, joinedDate: '05 Jun 2026', lastSeen: '9 hours ago' }
+];
+
+let orders = [
+  { id: '20260401001', item: '2 items', price: 1183, total: 1183, status: 'Delivered', time: '10 Aug 2026, 6:59 pm', createdAt: new Date('2026-08-10T18:59:00').getTime(), customerId: '202600001', customerName: 'Rahul Sharma', phone: '+91 98765 43210', email: 'rahul@gmail.com', deleted: false }
+];
+
+function showSuccess(msg){
+  const pop = document.getElementById('successPop');
+  if(!pop) return;
+  const textEl = document.getElementById('successPopText');
+  if(textEl) textEl.textContent = msg;
+  pop.classList.add('show');
+  clearTimeout(successTimer);
+  successTimer = setTimeout(() => pop.classList.remove('show'), 2200);
+}
+
+function logEvent(icon, title, detail){
+  const fp = localStorage.getItem('vouchtrim_device_fp') || 'DEV-UNKNOWN';
+  auditLog.unshift({ icon, title, detail, fp, time: new Date().toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }) });
+  if(auditLog.length > 50) auditLog.pop();
+  renderAuditLog();
+}
+
+function renderAuditLog(){
+  const list = document.getElementById('auditList');
+  const count = document.getElementById('auditCount');
+  if(!list) return;
+  if(count) count.textContent = auditLog.length;
+  list.innerHTML = auditLog.map(e => `
+    <div class="audit-row">
+      <div class="audit-ic" style="background:var(--surface-3);">${e.icon}</div>
+      <div class="audit-body">
+        <h6>${e.title}</h6>
+        <p>${e.detail}</p>
+        <div class="meta">${e.time} · ${e.fp}</div>
+      </div>
+    </div>
+  `).join('');
+}
 
 function setCaptchaSize(size, btn){
   captchaSize = size;
@@ -3599,7 +4104,6 @@ applyCustomLogo();
 // (exactly how artifact previews render), which makes "if(!confirm(...)) return;" bail out
 // immediately with no visible feedback — a destructive-action button that looks completely
 // dead. This is a real UI element instead, so it always actually shows and always actually works.
-let confirmModalCallback = null;
 function showConfirmModal(message, onConfirm, title){
   document.getElementById('confirmTitle').textContent = title || 'Are you sure?';
   document.getElementById('confirmMessage').textContent = message;
@@ -3672,10 +4176,15 @@ function productCard(p){
         <a class="details-lnk" href="#" onclick="this.closest('.product-body').querySelector('.product-desc-full').hidden = !this.closest('.product-body').querySelector('.product-desc-full').hidden; return false;">Details ›</a>
       </div>
       <p class="product-desc-full" hidden>${p.description || 'No description added yet.'} ${p.stock !== 'in_stock' ? `<br><strong>${STOCK_LABELS[p.stock]} · ${p.qty} in inventory</strong>` : `<br><strong>${p.qty} in stock</strong>`}</p>
-      <button class="btn-coral" style="width:100%; margin-top:10px; padding:9px; font-size:12px; ${buyable ? '' : 'opacity:.45; cursor:not-allowed;'}"
-        ${buyable ? `onclick="openPurchaseGate('${p.id}')"` : 'disabled'}>
-        ${buyable ? 'Buy Now' : STOCK_LABELS[p.stock]}
-      </button>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn-coral" style="flex:1; padding:9px 12px; font-size:12px; ${buyable ? '' : 'opacity:.45; cursor:not-allowed;'}"
+          ${buyable ? `onclick="buyNowAndReview('${p.id}')"` : 'disabled'}>
+          ${buyable ? 'Buy Now' : STOCK_LABELS[p.stock]}
+        </button>
+        ${buyable ? `<button class="icon-btn" title="Add to Cart" style="width:34px; height:34px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0;" onclick="addToCartOnly('${p.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:15px; height:15px;"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        </button>` : ''}
+      </div>
     </div>
   </div>`;
 }
@@ -4112,6 +4621,9 @@ function showView(name){
   };
   document.getElementById('topbarHi').textContent = titles[name][0];
   document.getElementById('topbarTitle').textContent = titles[name][1];
+  if(name === 'cart'){
+    if(typeof render3DCartReview === 'function') render3DCartReview();
+  }
   if(typeof trackPageVisit === 'function') trackPageVisit(titles[name][1]);
   if(typeof attachAllTilts === 'function') setTimeout(attachAllTilts, 50);
   if(socket && socket.connected){
@@ -4125,11 +4637,6 @@ document.querySelectorAll('[data-view]').forEach(el => {
 
 // ---- Real-time WebSocket & Client Session Synchronization ----
 let socket = null;
-let clientIpAddress = '127.0.0.1';
-let allowDemoLogin = localStorage.getItem('vouchtrim_allow_demo_login') !== 'false';
-let activeLiveSessions = [];
-let vpnViolationsList = [];
-let pendingGoogleUser = null;
 
 // Initialize Socket.IO connection
 try {
@@ -4208,6 +4715,40 @@ try {
           }
           showSuccess('Your account access has been restored by the Administrator.');
         }
+      }
+    });
+
+    // Real-time transaction feed
+    socket.on('transaction:new', (txn) => {
+      if(!txn) return;
+      handleIncomingTransaction(txn);
+    });
+
+    // Real-time app texts update
+    socket.on('system:texts_updated', (texts) => {
+      if(!texts) return;
+      applyAppTexts(texts);
+      showSuccess('App texts updated in real-time');
+    });
+
+    // Real-time user profile update
+    socket.on('user:profile_updated', (userData) => {
+      if(!userData) return;
+      handleCustomerProfileUpdated(userData);
+    });
+
+    // Real-time admin users list update
+    socket.on('admin:users_updated', (usersList) => {
+      if(Array.isArray(usersList) && usersList.length > 0){
+        usersList.forEach(u => {
+          const idx = customers.findIndex(c => c.id === u.uid || c.id === u.id || c.email.toLowerCase() === (u.email || '').toLowerCase());
+          if(idx >= 0){
+            customers[idx] = { ...customers[idx], ...u, id: u.uid || customers[idx].id, joinedDate: u.joinedDate || customers[idx].joinedDate };
+          } else {
+            customers.push({ id: u.uid || u.id, name: u.name, email: u.email, status: u.status || 'active', balance: u.balance || 0, joinedDate: u.joinedDate || '02 Jan 2026', lastSeen: u.lastSeen || null });
+          }
+        });
+        renderCustomers();
       }
     });
 
@@ -4817,12 +5358,6 @@ function handleSignOut(){
 }
 
 // ---- Unified authentication: ONE login screen, ONE credential store, for everyone ----
-let registeredAccounts = JSON.parse(localStorage.getItem('vouchtrim_registered_accounts') || 'null')
-  || [
-    { email: 'rahul.demo@gmail.com', password: 'demo123', name: 'Rahul Sharma', uid: '202600001', role: 'customer' },
-    { email: 'admin@gmail.com', password: 'admin123', name: 'Admin', uid: 'ADMIN', role: 'admin' }
-  ];
-
 function initAuthGate(){
   syncDemoLoginUI();
   updateChromeForAuth();
@@ -4875,7 +5410,11 @@ const I18N = {
     'home.shopNow':'Shop Now', 'home.hi':'Hello, Rahul 👋', 'home.title':'Gift Cards Delivered in Minutes',
     'admin.portalTitle':'Admin Portal', 'admin.portalSub':'Secure access for administrators only',
     'admin.password':'Password', 'admin.error':'Incorrect email or password.', 'admin.loginBtn':'Login as Admin',
-    'lang.title':'Choose your language', 'lang.sub':'You can change this anytime from your profile', 'lang.continue':'Continue'
+    'lang.title':'Choose your language', 'lang.sub':'You can change this anytime from your profile', 'lang.continue':'Continue',
+    'profile.detailsTitle':'Account & Personal Details', 'profile.about':'About VouchTrim',
+    'wallet.available':'Available balance', 'wallet.manage':'Manage Wallet', 'wallet.txns':'Transaction History',
+    'wallet.addFunds':'Add Funds', 'wallet.custom':'Custom Amount',
+    'theme.section':'Theme Preference', 'theme.light':'Light', 'theme.dark':'Dark', 'theme.system':'System'
   },
   hi:{
     'nav.home':'होम', 'nav.browse':'ब्राउज़', 'nav.cart':'कार्ट', 'nav.wallet':'वॉलेट', 'nav.profile':'प्रोफ़ाइल',
@@ -4885,7 +5424,11 @@ const I18N = {
     'home.shopNow':'अभी खरीदें', 'home.hi':'नमस्ते, राहुल 👋', 'home.title':'गिफ्ट कार्ड मिनटों में डिलीवर',
     'admin.portalTitle':'एडमिन पोर्टल', 'admin.portalSub':'केवल प्रशासकों के लिए सुरक्षित पहुँच',
     'admin.password':'पासवर्ड', 'admin.error':'गलत ईमेल या पासवर्ड।', 'admin.loginBtn':'एडमिन के रूप में लॉगिन करें',
-    'lang.title':'अपनी भाषा चुनें', 'lang.sub':'आप इसे प्रोफ़ाइल से कभी भी बदल सकते हैं', 'lang.continue':'जारी रखें'
+    'lang.title':'अपनी भाषा चुनें', 'lang.sub':'आप इसे प्रोफ़ाइल से कभी भी बदल सकते हैं', 'lang.continue':'जारी रखें',
+    'profile.detailsTitle':'खाता और व्यक्तिगत विवरण', 'profile.about':'वाउचट्रिम के बारे में',
+    'wallet.available':'उपलब्ध बैलेंस', 'wallet.manage':'वॉलेट प्रबंधित करें', 'wallet.txns':'लेन-देन इतिहास',
+    'wallet.addFunds':'पैसे जोड़ें', 'wallet.custom':'कस्टम राशि',
+    'theme.section':'थीम प्राथमिकता', 'theme.light':'लाइट', 'theme.dark':'डार्क', 'theme.system':'सिस्टम'
   },
   te:{
     'nav.home':'హోమ్', 'nav.browse':'బ్రౌజ్', 'nav.cart':'కార్ట్', 'nav.wallet':'వాలెట్', 'nav.profile':'ప్రొఫైల్',
@@ -4896,6 +5439,9 @@ const I18N = {
     'admin.portalTitle':'అడ్మిన్ పోర్టల్', 'admin.portalSub':'నిర్వాహకుల కోసం మాత్రమే సురక్షిత యాక్సెస్',
     'admin.password':'పాస్‌వర్డ్', 'admin.error':'తప్పు ఇమెయిల్ లేదా పాస్‌వర్డ్.', 'admin.loginBtn':'అడ్మిన్‌గా లాగిన్ చేయండి',
     'lang.title':'మీ భాషను ఎంచుకోండి', 'lang.sub':'మీరు దీన్ని ప్రొఫైల్ నుండి ఎప్పుడైనా మార్చవచ్చు', 'lang.continue':'కొనసాగించండి',
+    'profile.detailsTitle':'ఖాతా & వ్యక్తిగత వివరాలు', 'profile.about':'వావ్‌చ్‌ట్రిమ్ గురించి',
+    'wallet.available':'అందుబాటులో ఉన్న బ్యాలెన్స్', 'wallet.manage':'వాలెట్‌ను నిర్వహించండి', 'wallet.txns':'లావాదేవీల చరిత్ర',
+    'wallet.addFunds':'నిధులను జోడించండి', 'wallet.custom':'కస్టమ్ మొత్తం',
     'theme.section':'థీమ్ ప్రాధాన్యత', 'theme.light':'లైట్', 'theme.dark':'డార్క్', 'theme.system':'సిస్టమ్'
   }
 };
@@ -4904,28 +5450,301 @@ function t(key){
   return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 }
 function applyI18n(){
+  const lang = localStorage.getItem('vouchtrim_lang') || 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
-  document.getElementById('langTitle').textContent = t('lang.title');
-  document.getElementById('langSub').textContent = t('lang.sub');
-  document.getElementById('langContinue').textContent = t('lang.continue');
-  document.getElementById('themeSectionTitle').textContent = t('theme.section');
-  document.getElementById('themeLightLbl').textContent = t('theme.light');
-  document.getElementById('themeDarkLbl').textContent = t('theme.dark');
-  document.getElementById('themeSystemLbl').textContent = t('theme.system');
+  const langTitle = document.getElementById('langTitle');
+  if(langTitle) langTitle.textContent = t('lang.title');
+  const langSub = document.getElementById('langSub');
+  if(langSub) langSub.textContent = t('lang.sub');
+  const langContinue = document.getElementById('langContinue');
+  if(langContinue) langContinue.textContent = t('lang.continue');
+  const themeSectionTitle = document.getElementById('themeSectionTitle');
+  if(themeSectionTitle) themeSectionTitle.textContent = t('theme.section');
+  const themeLightLbl = document.getElementById('themeLightLbl');
+  if(themeLightLbl) themeLightLbl.textContent = t('theme.light');
+  const themeDarkLbl = document.getElementById('themeDarkLbl');
+  if(themeDarkLbl) themeDarkLbl.textContent = t('theme.dark');
+  const themeSystemLbl = document.getElementById('themeSystemLbl');
+  if(themeSystemLbl) themeSystemLbl.textContent = t('theme.system');
+
+  const detailLang = document.getElementById('detailLang');
+  if(detailLang){
+    detailLang.textContent = lang === 'hi' ? 'हिंदी (Hindi)' : (lang === 'te' ? 'తెలుగు (Telugu)' : 'English');
+  }
+
+  // Update profile lang chips
+  document.querySelectorAll('.lang-pill-en, .lang-pill-hi, .lang-pill-te').forEach(chip => {
+    const isThis = (chip.classList.contains('lang-pill-en') && lang === 'en') ||
+                   (chip.classList.contains('lang-pill-hi') && lang === 'hi') ||
+                   (chip.classList.contains('lang-pill-te') && lang === 'te');
+    chip.classList.toggle('sel', isThis);
+  });
 }
+
 function setLanguage(lang){
   localStorage.setItem('vouchtrim_lang', lang);
   document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('sel', o.dataset.lang === lang));
   applyI18n();
+  showSuccess(lang === 'hi' ? 'भाषा बदली गई: हिंदी' : (lang === 'te' ? 'భాష మార్చబడింది: తెలుగు' : 'Language set to English'));
 }
 document.querySelectorAll('.lang-opt').forEach(btn => {
   btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
 });
+
+// ---- Real-time dynamic app texts and CMS ----
+let systemTexts = {
+  appTagline: 'MORE DEALS. MORE SAVINGS.',
+  heroHeadline: 'Gift Cards Delivered in Minutes',
+  heroSubtitle: 'Instant checkout, zero payment failures & 100% verified codes',
+  liveDeliveryText: 'Delivery in 30 mins · 2,481 cards delivered today',
+  walletPromoText: 'Add funds to your wallet for instantaneous 1-click checkout',
+  contactEmail: 'contact@vouchtrim.app',
+  supportEmail: 'support@vouchtrim.app',
+  supportWhatsapp: '+91 90000 12345'
+};
+
+function applyAppTexts(texts){
+  if(!texts) return;
+  systemTexts = { ...systemTexts, ...texts };
+  localStorage.setItem('vouchtrim_system_texts', JSON.stringify(systemTexts));
+
+  // Update DOM elements
+  const topbarTitle = document.getElementById('topbarTitle');
+  if(topbarTitle && texts.heroHeadline) topbarTitle.textContent = texts.heroHeadline;
+  
+  const aboutTagline = document.getElementById('aboutTaglineDisplay');
+  if(aboutTagline && texts.appTagline) aboutTagline.textContent = texts.appTagline;
+
+  const aboutDesc = document.getElementById('aboutDescriptionDisplay');
+  if(aboutDesc && texts.heroSubtitle){
+    aboutDesc.textContent = `VouchTrim is a fast, secure marketplace for digital gift cards. ${texts.heroSubtitle}`;
+  }
+
+  const aboutContact = document.getElementById('aboutContactEmail');
+  if(aboutContact && texts.contactEmail) aboutContact.textContent = texts.contactEmail;
+
+  const pfContact = document.getElementById('contactEmailDisplay');
+  if(pfContact && texts.contactEmail) pfContact.textContent = texts.contactEmail;
+
+  const supEmailDisplay = document.getElementById('supportEmailDisplay');
+  if(supEmailDisplay && texts.supportEmail) supEmailDisplay.textContent = texts.supportEmail;
+
+  const supWhatsappDisplay = document.getElementById('supportWhatsappDisplay');
+  if(supWhatsappDisplay && texts.supportWhatsapp) supWhatsappDisplay.textContent = texts.supportWhatsapp;
+
+  // Sync inputs if admin panel is open
+  const inTag = document.getElementById('appTaglineInput'); if(inTag && texts.appTagline) inTag.value = texts.appTagline;
+  const inContact = document.getElementById('contactEmailInput'); if(inContact && texts.contactEmail) inContact.value = texts.contactEmail;
+  const inSupEmail = document.getElementById('supportEmailInput'); if(inSupEmail && texts.supportEmail) inSupEmail.value = texts.supportEmail;
+  const inSupWa = document.getElementById('supportWhatsappInput'); if(inSupWa && texts.supportWhatsapp) inSupWa.value = texts.supportWhatsapp;
+  const inHeroH = document.getElementById('heroHeadlineInput'); if(inHeroH && texts.heroHeadline) inHeroH.value = texts.heroHeadline;
+  const inHeroSub = document.getElementById('heroSubtitleInput'); if(inHeroSub && texts.heroSubtitle) inHeroSub.value = texts.heroSubtitle;
+  const inLive = document.getElementById('liveDeliveryTextInput'); if(inLive && texts.liveDeliveryText) inLive.value = texts.liveDeliveryText;
+  const inWl = document.getElementById('walletPromoTextInput'); if(inWl && texts.walletPromoText) inWl.value = texts.walletPromoText;
+}
+
+function saveAppTexts(){
+  const appTagline = document.getElementById('appTaglineInput')?.value.trim() || systemTexts.appTagline;
+  const contactEmail = document.getElementById('contactEmailInput')?.value.trim() || systemTexts.contactEmail;
+  const supportEmail = document.getElementById('supportEmailInput')?.value.trim() || systemTexts.supportEmail;
+  const supportWhatsapp = document.getElementById('supportWhatsappInput')?.value.trim() || systemTexts.supportWhatsapp;
+  const heroHeadline = document.getElementById('heroHeadlineInput')?.value.trim() || systemTexts.heroHeadline;
+  const heroSubtitle = document.getElementById('heroSubtitleInput')?.value.trim() || systemTexts.heroSubtitle;
+  const liveDeliveryText = document.getElementById('liveDeliveryTextInput')?.value.trim() || systemTexts.liveDeliveryText;
+  const walletPromoText = document.getElementById('walletPromoTextInput')?.value.trim() || systemTexts.walletPromoText;
+
+  const payload = {
+    appTagline,
+    contactEmail,
+    supportEmail,
+    supportWhatsapp,
+    heroHeadline,
+    heroSubtitle,
+    liveDeliveryText,
+    walletPromoText
+  };
+
+  applyAppTexts(payload);
+
+  if(socket && socket.connected){
+    socket.emit('admin:update_texts', payload);
+  }
+
+  fetch('/api/system/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+
+  showSuccess('App texts & contact email broadcasted live to all users');
+  logEvent('📝', 'App texts & contact email updated', `Tagline: ${appTagline} · Contact: ${contactEmail}`);
+}
+
+function openContactEmailDirect(){
+  const email = systemTexts.contactEmail || 'contact@vouchtrim.app';
+  window.location.href = `mailto:${email}?subject=Inquiry%20-%20VouchTrim%20Customer&body=Hello%20VouchTrim%20Team,%0A%0AMy%20User%20ID:%20${encodeURIComponent(currentUserProfile?.uid || 'Guest')}%0A%0A`;
+}
+
+// ---- Customer Editing Flow (Admin Panel) ----
+function openEditCustomerModal(custId){
+  const c = customers.find(x => x.id === custId || x.uid === custId);
+  if(!c) return;
+
+  document.getElementById('editCustUid').value = c.id || c.uid;
+  document.getElementById('editCustName').value = c.name || '';
+  document.getElementById('editCustEmail').value = c.email || '';
+  document.getElementById('editCustPhone').value = c.phone || '+91 98765 43210';
+  document.getElementById('editCustWhatsapp').value = c.whatsapp || c.phone || '+91 98765 43210';
+  document.getElementById('editCustGender').value = c.gender || 'Male';
+  document.getElementById('editCustDob').value = c.dob || '14 May 1998';
+  document.getElementById('editCustJoinedDate').value = c.joinedDate || '02 Jan 2026';
+  document.getElementById('editCustBalance').value = c.balance ?? 0;
+  document.getElementById('editCustStatus').value = c.status === 'suspended' ? 'suspended' : 'active';
+
+  document.getElementById('editCustomerModal').hidden = false;
+}
+
+function closeEditCustomerModal(){
+  document.getElementById('editCustomerModal').hidden = true;
+}
+
+function handleEditCustomerSubmit(e){
+  e.preventDefault();
+  const uid = document.getElementById('editCustUid').value;
+  const name = document.getElementById('editCustName').value.trim();
+  const email = document.getElementById('editCustEmail').value.trim();
+  const phone = document.getElementById('editCustPhone').value.trim();
+  const whatsapp = document.getElementById('editCustWhatsapp').value.trim();
+  const gender = document.getElementById('editCustGender').value;
+  const dob = document.getElementById('editCustDob').value.trim();
+  const joinedDate = document.getElementById('editCustJoinedDate').value.trim();
+  const balance = parseFloat(document.getElementById('editCustBalance').value) || 0;
+  const status = document.getElementById('editCustStatus').value;
+
+  const updatedData = {
+    uid,
+    name,
+    email,
+    phone,
+    whatsapp,
+    gender,
+    dob,
+    joinedDate,
+    balance,
+    status
+  };
+
+  // Update local customers list
+  const idx = customers.findIndex(c => c.id === uid || c.uid === uid);
+  if(idx >= 0){
+    customers[idx] = { ...customers[idx], ...updatedData, id: uid };
+  }
+
+  // Update current user profile if this matches the active session
+  if(currentUserProfile && (currentUserProfile.uid === uid || currentUserProfile.email.toLowerCase() === email.toLowerCase())){
+    currentUserProfile = { ...currentUserProfile, ...updatedData };
+    const prevBal = walletBalance;
+    walletBalance = balance;
+    updateProfileDetailsView(currentUserProfile);
+    renderWalletBalance(walletBalance, prevBal);
+  }
+
+  renderCustomers();
+  closeEditCustomerModal();
+
+  if(socket && socket.connected){
+    socket.emit('admin:edit_customer', updatedData);
+  }
+
+  fetch(`/api/admin/users/${encodeURIComponent(uid)}/edit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedData)
+  }).catch(() => {});
+
+  showSuccess(`Customer ${name} profile updated successfully`);
+  logEvent('✏️', 'Customer profile updated', `${name} (${uid}) by Admin`);
+}
+
+function handleCustomerProfileUpdated(userData){
+  if(!userData || !userData.uid) return;
+  const idx = customers.findIndex(c => c.id === userData.uid || c.email.toLowerCase() === (userData.email || '').toLowerCase());
+  if(idx >= 0){
+    customers[idx] = { ...customers[idx], ...userData, id: userData.uid };
+    renderCustomers();
+  }
+
+  if(currentUserProfile && (currentUserProfile.uid === userData.uid || currentUserProfile.email.toLowerCase() === (userData.email || '').toLowerCase())){
+    currentUserProfile = { ...currentUserProfile, ...userData };
+    if(typeof userData.balance === 'number'){
+      const prevBal = walletBalance;
+      walletBalance = userData.balance;
+      renderWalletBalance(walletBalance, prevBal);
+    }
+    updateProfileDetailsView(currentUserProfile);
+    showSuccess('Your profile details were updated in real-time by Administrator');
+  }
+}
+
+// ---- Real-time Transaction Handler ----
+function handleIncomingTransaction(txn){
+  const amount = txn.amount || 0;
+  const isDebit = amount < 0;
+  const abs = Math.abs(amount);
+  const method = txn.method || 'System';
+  const label = txn.label || (isDebit ? 'Order Payment' : 'Wallet Loaded');
+  const timeStr = txn.time || 'Just now';
+
+  // Add to local array
+  walletTransactions.unshift({
+    t: timeStr,
+    amt: amount,
+    method: method,
+    label: label,
+    id: txn.id
+  });
+
+  // Prepend row to UI lists
+  const row = document.createElement('div');
+  row.className = 'txn';
+  row.style.animation = 'viewIn .3s ease';
+  row.innerHTML = `
+    <div class="txn-ic" style="${isDebit ? 'background:rgba(255,90,90,.14);' : ''}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="${isDebit ? '#ff6b6b' : 'currentColor'}" stroke-width="2.4">${isDebit ? '<path d="M12 5v14M5 12l7 7 7-7"/>' : '<path d="M12 19V5M5 12l7-7 7 7"/>'}</svg>
+    </div>
+    <div class="txn-info"><h5>${label}</h5><p>${timeStr} · via ${method}</p></div>
+    <div class="txn-amt"><div class="v" style="${isDebit ? 'color:#ff6b6b;' : ''}">${isDebit ? '-' : '+'}₹${abs.toLocaleString('en-IN')}</div><div class="s">Success</div></div>
+  `;
+
+  ['txnList','txnListProfile'].forEach(id => {
+    const list = document.getElementById(id);
+    if(list) list.prepend(row.cloneNode(true));
+  });
+
+  document.querySelectorAll('.wallet-txn-count').forEach(el => {
+    const n = parseInt(el.textContent, 10);
+    if(!isNaN(n)) el.textContent = n + 1;
+  });
+
+  // Sync if matching active user
+  const myUid = currentUserProfile?.uid;
+  const myEmail = currentUserProfile?.email;
+  if((txn.userId && txn.userId === myUid) || (txn.userEmail && txn.userEmail.toLowerCase() === (myEmail || '').toLowerCase())){
+    const prevBal = walletBalance;
+    if(typeof txn.newBalance === 'number'){
+      walletBalance = txn.newBalance;
+    } else {
+      walletBalance += amount;
+    }
+    renderWalletBalance(walletBalance, prevBal);
+    showSuccess(`⚡ Real-time Transaction: ${isDebit ? '-' : '+'}₹${abs.toLocaleString('en-IN')} (${label})`);
+  }
+}
 
 // ---- Theme selection within the setup screen (Light / Dark / System Default) ----
 function currentThemeChoice(){
@@ -4946,7 +5765,6 @@ document.querySelectorAll('.theme-opt').forEach(btn => {
 });
 
 // ---- Setup modal: shared by first-visit, post-registration, and post-admin-approval ----
-let setupModalCallback = null;
 function openSetupModal(callback){
   setThemeChoice(currentThemeChoice()); // reflect current choice when reopened later
   setupModalCallback = callback || null;
@@ -4964,16 +5782,6 @@ document.getElementById('langContinue').addEventListener('click', () => {
     openSetupModal(null); // first-visit prompt
   }
 })();
-
-// ---- Success checkmark popup ----
-let successTimer;
-function showSuccess(msg){
-  const pop = document.getElementById('successPop');
-  document.getElementById('successPopText').textContent = msg;
-  pop.classList.add('show');
-  clearTimeout(successTimer);
-  successTimer = setTimeout(() => pop.classList.remove('show'), 2200);
-}
 
 // ---- 3D tilt effect for hero + product cards ----
 function attachTilt(selector, maxDeg = 6){
@@ -5323,11 +6131,7 @@ const SUSPEND_DURATIONS = [
   { key: '7d', label: '7 days', ms: 7 * 86400000 },
   { key: 'permanent', label: 'Permanent ban', ms: null }
 ];
-let customers = [
-  { id: '202600001', name: 'Rahul Sharma', email: 'rahul@gmail.com', status: 'active', until: null, balance: 47260, joinedDate: '02 Jan 2026', lastSeen: null },
-  { id: '202600002', name: 'Priya Rao', email: 'priya.rao@gmail.com', status: 'suspended', until: null, balance: 0, joinedDate: '18 Mar 2026', lastSeen: '2 days ago' }, // flagged in Security Center's Multi-Account Violations
-  { id: '202600003', name: 'Sneha K', email: 'sneha.k@gmail.com', status: 'suspended', until: null, balance: 0, joinedDate: '05 Jun 2026', lastSeen: '9 hours ago' } // flagged in Security Center's Banned Devices
-];
+// customers list initialized at top of script
 function renderCustomers(){
   const list = document.getElementById('customerList');
   const badge = document.getElementById('customersBadge');
@@ -5383,6 +6187,7 @@ function renderCustomers(){
         </div>
         <span class="cust-badge ${badgeClass}">${badgeText}</span>
         <div class="cust-controls">
+          <button class="cust-reactivate" onclick="openEditCustomerModal('${c.id}')" title="Edit Customer Details">✏️ Edit</button>
           <button class="cust-reactivate" onclick="openCustomerDetail('${c.id}')">View Profile</button>
           ${c.status === 'active' ? `
             <select class="cust-select" id="dur-${c.id}">
@@ -5397,7 +6202,7 @@ function renderCustomers(){
       <div class="cust-meta-row">
         <span>${online ? 'Online' : 'Offline'}${simTag}</span>
         <span>Last seen: ${lastSeenText}</span>
-        <span>Joined: ${c.joinedDate || '—'}</span>
+        <span>Joined: <strong style="color:var(--mint);">${c.joinedDate || '—'}</strong></span>
       </div>
       <div class="cust-credit-row">
         <span class="cust-balance">Wallet balance: <strong>${fmt(c.balance || 0)}</strong></span>
@@ -5421,6 +6226,16 @@ function creditCustomer(custId){
     return;
   }
   c.balance = (c.balance || 0) + amount;
+
+  if(socket && socket.connected){
+    socket.emit('transaction:create', {
+      userId: c.id,
+      userEmail: c.email,
+      amount: amount,
+      method: 'Admin Credit',
+      label: 'Admin Wallet Credit'
+    });
+  }
 
   // This demo only has one "live" wallet session (the signed-in customer). If the
   // credited account is that same person, reflect it in the actual Wallet page too —
@@ -5462,6 +6277,13 @@ function openCustomerDetail(custId){
   document.getElementById('cdStatus').textContent = c.status === 'active' ? 'Active' : (c.until === 'permanent' ? 'Banned' : 'Suspended');
   document.getElementById('cdLastSeen').textContent = isLiveSession ? 'Online now' : (c.lastSeen || 'Never');
   document.getElementById('cdBalance').textContent = fmt(isLiveSession ? walletBalance : (c.balance || 0));
+  const joinedEl = document.getElementById('cdJoinedDate');
+  if(joinedEl) joinedEl.textContent = c.joinedDate || '02 Jan 2026';
+  const phoneEl = document.getElementById('cdPhone');
+  if(phoneEl) phoneEl.textContent = c.phone || '+91 98765 43210';
+  const editBtn = document.getElementById('cdEditBtn');
+  if(editBtn) editBtn.dataset.uid = c.id;
+
   document.getElementById('cdDataSrcNote').textContent = isLiveSession
     ? '● Live session — transactions, orders, and activity below are real, tracked as they happened.'
     : '○ Not the current live session — transaction, order, and activity data below is seeded/simulated for this demo.';
@@ -5735,9 +6557,6 @@ function generateOrderId(){
 }
 
 // ---- Order lifecycle tracking (separate from the PII-heavy secure log) ----
-let orders = [
-  { id: '20260401001', item: '2 items', price: 1183, total: 1183, status: 'Delivered', time: '10 Aug 2026, 6:59 pm', createdAt: new Date('2026-08-10T18:59:00').getTime(), customerId: '202600001', customerName: 'Rahul Sharma', phone: '+91 98765 43210', email: 'rahul@gmail.com', deleted: false }
-];
 const ORDER_STATUSES = ['Pending', 'Processing', 'Delivered', 'Cancelled', 'Rejected'];
 function renderOrdersAdmin(){
   const list = document.getElementById('recentOrdersList');
@@ -5921,81 +6740,575 @@ function calculateFees(price){
   toggleFeeValueVisibility();
 })();
 
-// ---- Mandatory read-and-accept gate: must scroll the description to the end
-// and check the terms box before "Confirm Purchase" is even clickable. ----
-let pendingPurchase = null;
-function openPurchaseGate(productId){
-  const p = products.find(x => x.id === productId);
-  if(!p || p.stock !== 'in_stock') return;
-  const fees = calculateFees(p.price);
-  pendingPurchase = { brand: p.brand, name: p.name, price: p.price, ...fees };
-  if(typeof trackProductView === 'function') trackProductView(p.name);
+// ---- 3D Cart Review & Instant Settlement System ----
+function saveCart(){
+  try {
+    localStorage.setItem('vouchtrim_cart_items', JSON.stringify(cartItems));
+  } catch(e) {}
+  updateCartBadges();
+}
 
-  document.getElementById('pgTitle').textContent = p.name;
-  document.getElementById('pgPrice').textContent = fmt(p.price);
-  document.getElementById('pgDescText').textContent = p.description || 'No description added yet.';
-
-  document.getElementById('pgFeePrice').textContent = fmt(p.price);
-  document.getElementById('pgFeeGstLabel').textContent = feeConfig.gst.type === 'none' ? 'GST / Tax (waived)' : `GST / Tax${feeConfig.gst.type === 'percent' ? ` (${feeConfig.gst.value}%)` : ''}`;
-  document.getElementById('pgFeeGst').textContent = fmt(fees.gst);
-  document.getElementById('pgFeePlatformLabel').textContent = feeConfig.platformFee.type === 'none' ? 'Platform Fee (waived)' : 'Platform Fee';
-  document.getElementById('pgFeePlatform').textContent = fmt(fees.platformFee);
-  document.getElementById('pgFeeTotal').textContent = fmt(fees.total);
-
-  const balanceError = document.getElementById('pgBalanceError');
-  balanceError.hidden = walletBalance >= fees.total;
-
-  const box = document.getElementById('pgDescBox');
-  box.scrollTop = 0;
-  document.getElementById('pgScrollHint').classList.remove('done');
-
-  const check = document.getElementById('pgTermsCheck');
-  check.checked = false;
-  check.disabled = true;
-  document.getElementById('pgTermsRow').classList.remove('unlocked');
-  document.getElementById('pgTermsRow').style.opacity = '.45';
-  document.getElementById('pgTermsRow').style.pointerEvents = 'none';
-
-  updatePurchaseGateState();
-  document.getElementById('purchaseGateOverlay').hidden = false;
-
-  requestAnimationFrame(() => {
-    if(box.scrollHeight <= box.clientHeight + 4){
-      check.disabled = false;
-      document.getElementById('pgTermsRow').style.opacity = '1';
-      document.getElementById('pgTermsRow').style.pointerEvents = 'auto';
-      document.getElementById('pgScrollHint').classList.add('done');
-    }
+function updateCartBadges(){
+  const totalCount = cartItems.reduce((acc, it) => acc + (it.qty || 1), 0);
+  document.querySelectorAll('.cart-badge').forEach(el => {
+    el.textContent = totalCount;
+    el.style.display = totalCount > 0 ? 'inline-flex' : 'none';
   });
 }
-function closePurchaseGate(){
-  pendingPurchase = null;
-  document.getElementById('purchaseGateOverlay').hidden = true;
-  if(typeof resumePageAfterProductView === 'function') resumePageAfterProductView();
-}
-document.getElementById('pgDescBox').addEventListener('scroll', function(){
-  const nearBottom = this.scrollTop + this.clientHeight >= this.scrollHeight - 4;
-  if(nearBottom){
-    const check = document.getElementById('pgTermsCheck');
-    check.disabled = false;
-    document.getElementById('pgTermsRow').style.opacity = '1';
-    document.getElementById('pgTermsRow').style.pointerEvents = 'auto';
-    document.getElementById('pgScrollHint').classList.add('done');
+// Initial badge sync
+updateCartBadges();
+
+function buyNowAndReview(productId){
+  const p = products.find(x => x.id === productId);
+  if(!p || p.stock !== 'in_stock'){
+    showSuccess('Product is currently out of stock');
+    return;
   }
-});
-function updatePurchaseGateState(){
-  const checked = document.getElementById('pgTermsCheck').checked;
-  const sufficientFunds = pendingPurchase ? walletBalance >= pendingPurchase.total : true;
-  const btn = document.getElementById('pgConfirmBtn');
-  btn.disabled = !checked || !sufficientFunds;
-  btn.style.opacity = btn.disabled ? '.5' : '1';
-  btn.style.cursor = btn.disabled ? 'not-allowed' : 'pointer';
+  const existing = cartItems.find(x => x.id === productId);
+  if(existing){
+    existing.qty = (existing.qty || 1) + 1;
+  } else {
+    cartItems.unshift({
+      id: p.id, brand: p.brand, name: p.name, price: p.price, was: p.was,
+      off: p.off, emoji: p.emoji, bg: p.bg, cat: p.cat, qty: 1, description: p.description
+    });
+  }
+  saveCart();
+  showView('cart');
+  if(typeof trackProductView === 'function') trackProductView(p.name);
+  showSuccess(`Added ${p.name} — Review your 3D Cart Order`);
 }
-function confirmPurchaseGate(){
-  if(!pendingPurchase || document.getElementById('pgConfirmBtn').disabled) return;
-  const purchase = pendingPurchase;
-  closePurchaseGate();
-  placeOrder(purchase.brand, purchase.name, purchase.price, purchase.gst, purchase.platformFee, purchase.total);
+
+function addToCartOnly(productId){
+  const p = products.find(x => x.id === productId);
+  if(!p || p.stock !== 'in_stock'){
+    showSuccess('Product is currently out of stock');
+    return;
+  }
+  const existing = cartItems.find(x => x.id === productId);
+  if(existing){
+    existing.qty = (existing.qty || 1) + 1;
+  } else {
+    cartItems.unshift({
+      id: p.id, brand: p.brand, name: p.name, price: p.price, was: p.was,
+      off: p.off, emoji: p.emoji, bg: p.bg, cat: p.cat, qty: 1, description: p.description
+    });
+  }
+  saveCart();
+  showSuccess(`Added ${p.name} to Cart`);
+}
+
+function updateCartQty(productId, delta){
+  const item = cartItems.find(x => x.id === productId);
+  if(!item) return;
+  item.qty = (item.qty || 1) + delta;
+  if(item.qty <= 0){
+    cartItems = cartItems.filter(x => x.id !== productId);
+  }
+  saveCart();
+  render3DCartReview();
+}
+
+function removeFromCart(productId){
+  const item = cartItems.find(x => x.id === productId);
+  cartItems = cartItems.filter(x => x.id !== productId);
+  saveCart();
+  render3DCartReview();
+  showSuccess(item ? `Removed ${item.name} from Cart` : 'Item removed');
+}
+
+function clearCart(){
+  showConfirmModal('Are you sure you want to clear all items from your cart?', () => {
+    cartItems = [];
+    appliedCoupon = null;
+    saveCart();
+    render3DCartReview();
+    showSuccess('Cart cleared');
+  }, 'Clear Cart');
+}
+
+function applyCartCoupon(inputCode){
+  const code = (inputCode || (document.getElementById('cr3dCouponInput') ? document.getElementById('cr3dCouponInput').value : '')).trim().toUpperCase();
+  if(!code){
+    showSuccess('Enter a promo code');
+    return;
+  }
+  if(code === 'TRIM10' || code === 'SAVE10'){
+    appliedCoupon = { code, type: 'percent', value: 10, label: '10% Instant Off (TRIM10)' };
+  } else if(code === 'VOUCH50' || code === 'SAVE50'){
+    appliedCoupon = { code, type: 'flat', value: 50, label: '₹50 Flat Discount (VOUCH50)' };
+  } else if(code === 'FESTIVE' || code === 'DEAL100'){
+    appliedCoupon = { code, type: 'flat', value: 100, label: '₹100 Festive Voucher (FESTIVE)' };
+  } else if(code === 'WELCOME'){
+    appliedCoupon = { code, type: 'percent', value: 5, label: '5% Welcome Discount (WELCOME)' };
+  } else {
+    showSuccess('Invalid coupon code. Try TRIM10, VOUCH50, or FESTIVE');
+    return;
+  }
+  render3DCartReview();
+  showSuccess(`Coupon applied: ${appliedCoupon.label}`);
+}
+
+function removeCartCoupon(){
+  appliedCoupon = null;
+  render3DCartReview();
+  showSuccess('Coupon removed');
+}
+
+function flip3DVoucher(){
+  isVoucherFlipped = !isVoucherFlipped;
+  const card = document.getElementById('cr3dVoucherCard');
+  if(card){
+    card.classList.toggle('flipped', isVoucherFlipped);
+  }
+}
+
+function attach3DCardTilt(cardEl){
+  if(!cardEl) return;
+  const shineEl = cardEl.querySelector('#cr3dHoloShine');
+  
+  cardEl.onmousemove = function(e){
+    const rect = cardEl.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const dx = (x - cx) / cx;
+    const dy = (y - cy) / cy;
+    
+    const rotX = -dy * 14;
+    const rotY = dx * 16 + (isVoucherFlipped ? 180 : 0);
+    cardEl.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.02, 1.02, 1.02)`;
+    
+    if(shineEl){
+      shineEl.style.transform = `translate(${dx * 70}px, ${dy * 70}px) rotate(-25deg)`;
+      shineEl.style.opacity = '0.7';
+    }
+  };
+  
+  cardEl.onmouseleave = function(){
+    cardEl.style.transform = isVoucherFlipped ? 'rotateY(180deg)' : 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    if(shineEl){
+      shineEl.style.transform = 'rotate(-25deg)';
+      shineEl.style.opacity = '0.35';
+    }
+  };
+}
+
+function render3DCartReview(){
+  const container = document.getElementById('cartContent');
+  if(!container) return;
+
+  if(!cartItems || cartItems.length === 0){
+    container.innerHTML = `
+      <div class="cr3d-wrapper">
+        <div class="cr3d-empty-wrap">
+          <div class="cr3d-empty-stage">
+            <div class="cr3d-empty-box">🎁</div>
+          </div>
+          <div class="cr3d-empty-shadow"></div>
+          <h3 style="font-family:var(--display); font-size:21px; margin-bottom:6px;">Your 3D Cart is Empty</h3>
+          <p style="font-size:13px; color:var(--text-dim); max-width:340px; margin:0 auto 18px; line-height:1.5;">
+            Explore premium gift cards across food, gaming, streaming, and shopping with instant 3D wallet settlement.
+          </p>
+          <button class="btn-coral" onclick="showView('browse')">Browse Gift Cards</button>
+          
+          <div style="margin-top:28px; text-align:left;">
+            <div style="font-size:12px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px;">🔥 Popular Quick-Add Gift Cards</div>
+            <div class="cr3d-quick-grid">
+              ${products.slice(0, 4).map(p => `
+                <div class="cr3d-quick-card" onclick="buyNowAndReview('${p.id}')">
+                  <div style="width:36px; height:36px; border-radius:10px; background:${p.bg}; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">${p.emoji}</div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+                    <div style="font-family:var(--mono); font-size:11.5px; color:var(--coral-2); font-weight:700;">${fmt(p.price)}</div>
+                  </div>
+                  <button class="icon-btn" style="width:26px; height:26px; font-size:11px; background:var(--surface-2); border-radius:8px;">+</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Calculate live values
+  const subtotal = cartItems.reduce((acc, it) => acc + (it.price * (it.qty || 1)), 0);
+  const originalTotal = cartItems.reduce((acc, it) => acc + ((it.was || it.price) * (it.qty || 1)), 0);
+  let couponDiscount = 0;
+  if(appliedCoupon){
+    couponDiscount = appliedCoupon.type === 'percent' ? Math.round(subtotal * appliedCoupon.value / 100) : appliedCoupon.value;
+  }
+  const netSubtotal = Math.max(0, subtotal - couponDiscount);
+  const fees = calculateFees(netSubtotal);
+  const total = fees.total;
+  const totalSavings = (originalTotal - subtotal) + couponDiscount;
+  const canAfford = walletBalance >= total;
+  const simRemaining = walletBalance - total;
+  const primary = cartItems[0];
+  const totalItemsCount = cartItems.reduce((acc, it) => acc + (it.qty || 1), 0);
+
+  container.innerHTML = `
+    <div class="cr3d-wrapper">
+      <div class="cr3d-header">
+        <div class="cr3d-title-group">
+          <h2>
+            <span>Cart Review (${totalItemsCount} item${totalItemsCount === 1 ? '' : 's'})</span>
+            <span class="cr3d-status-pill"><span class="cr3d-status-dot"></span> 3D Wallet Settlement</span>
+          </h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="cust-reactivate" style="padding:6px 12px; font-size:11.5px;" onclick="showView('browse')">+ Add More</button>
+          <button class="cust-reactivate" style="padding:6px 12px; font-size:11.5px; color:#ff6b6b;" onclick="clearCart()">Clear</button>
+        </div>
+      </div>
+
+      <div class="cr3d-grid">
+        <!-- Left Stage: 3D Holographic Voucher + Item Review List -->
+        <div>
+          <!-- 3D Interactive Holographic Voucher Card -->
+          <div class="cr3d-card-stage" onclick="flip3DVoucher()" title="Click to Flip 3D Voucher Card">
+            <div class="cr3d-card-3d ${isVoucherFlipped ? 'flipped' : ''}" id="cr3dVoucherCard">
+              <!-- Front Face -->
+              <div class="cr3d-card-face cr3d-card-front" style="background:${primary.bg || 'linear-gradient(135deg, #181534, #4c1d95)'};">
+                <div class="cr3d-holo-shine" id="cr3dHoloShine"></div>
+                <div class="cr3d-card-brand-row">
+                  <div class="cr3d-chip"></div>
+                  <div class="cr3d-brand-badge">${primary.brand} · DIGITAL TOKEN</div>
+                </div>
+                <div>
+                  <div class="cr3d-card-num">VT •••• •••• 2026</div>
+                  <div style="font-size:10.5px; color:rgba(255,255,255,0.7); margin-top:2px;">100% ENCRYPTED VOUCHER ASSET</div>
+                </div>
+                <div class="cr3d-card-foot">
+                  <div>
+                    <div style="font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:rgba(255,255,255,0.75);">Total Value</div>
+                    <div class="cr3d-card-val">${fmt(subtotal)}</div>
+                  </div>
+                  <div class="cr3d-flip-btn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+                    Flip 3D Card
+                  </div>
+                </div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="cr3d-card-face cr3d-card-back">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase;">Security &amp; Fulfillment SLA</div>
+                  <div style="font-size:10px; font-family:var(--mono); color:var(--mint);">VERIFIED SLA &lt;30M</div>
+                </div>
+                <div style="background:rgba(0,0,0,0.45); border-radius:10px; padding:9px 12px; margin:6px 0; border:1px solid rgba(255,255,255,0.1);">
+                  <div style="font-size:9.5px; color:rgba(255,255,255,0.6); margin-bottom:2px;">RECIPIENT EMAIL DELIVERY</div>
+                  <div style="font-family:var(--mono); font-size:11.5px; color:#fff; font-weight:600;">${currentUserProfile.email}</div>
+                  <div style="font-size:9.5px; color:var(--mint); margin-top:2px;">⚡ Code delivered instantly to registered email</div>
+                </div>
+                <div class="cr3d-card-foot">
+                  <div style="font-size:9.5px; color:rgba(255,255,255,0.65); line-height:1.3;">
+                    🔒 Zero Payment Failures via In-App Wallet<br>Valid 12 months across authorized merchants
+                  </div>
+                  <div class="cr3d-flip-btn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+                    Flip Front
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D Item Review Stack -->
+          <div class="cr3d-items-list">
+            ${cartItems.map((item, idx) => `
+              <div class="cr3d-item-card">
+                <div class="cr3d-item-art" style="background:${item.bg || 'linear-gradient(135deg,#1c2333,#2a3550)'};">
+                  <span>${item.emoji || '🎁'}</span>
+                </div>
+                <div class="cr3d-item-info">
+                  <div class="cr3d-item-brand">${item.brand}</div>
+                  <div class="cr3d-item-title">${item.name}</div>
+                  <div class="cr3d-item-prices">
+                    <span class="cr3d-item-now">${fmt(item.price * (item.qty || 1))}</span>
+                    ${item.was ? `<span class="cr3d-item-was">${fmt(item.was * (item.qty || 1))}</span>` : ''}
+                    ${item.off ? `<span class="cr3d-item-off">${item.off}% OFF</span>` : ''}
+                    <span style="font-size:11px; color:var(--text-faint);">(${fmt(item.price)} each)</span>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="cr3d-qty-ctrl">
+                    <button class="cr3d-qty-btn" onclick="updateCartQty('${item.id}', -1)" title="Decrease Quantity">−</button>
+                    <span class="cr3d-qty-val">${item.qty || 1}</span>
+                    <button class="cr3d-qty-btn" onclick="updateCartQty('${item.id}', 1)" title="Increase Quantity">+</button>
+                  </div>
+                  <button class="cr3d-del-btn" onclick="removeFromCart('${item.id}')" title="Remove item">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 3D Trust Badges Matrix -->
+          <div class="cr3d-trust-row">
+            <div class="cr3d-trust-box">
+              <div class="cr3d-trust-ic">⚡</div>
+              <div class="cr3d-trust-title">Instant Delivery</div>
+              <div class="cr3d-trust-desc">&lt;30m Email SLA</div>
+            </div>
+            <div class="cr3d-trust-box">
+              <div class="cr3d-trust-ic">🔒</div>
+              <div class="cr3d-trust-title">Zero Failure</div>
+              <div class="cr3d-trust-desc">Wallet Deducted</div>
+            </div>
+            <div class="cr3d-trust-box">
+              <div class="cr3d-trust-ic">🛡️</div>
+              <div class="cr3d-trust-title">100% Genuine</div>
+              <div class="cr3d-trust-desc">Brand Verified</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Stage: 3D Summary, Ledger & Instant Checkout -->
+        <div>
+          <div class="cr3d-summary-panel" id="cr3dSummaryPanel">
+            <div class="cr3d-summary-title">
+              <span>Order Summary</span>
+              ${totalSavings > 0 ? `<span style="font-size:11.5px; color:var(--mint); font-weight:700;">You save ${fmt(totalSavings)}</span>` : ''}
+            </div>
+
+            <!-- Coupon Engine -->
+            <div class="cr3d-promo-box">
+              <input type="text" class="cr3d-promo-input" id="cr3dCouponInput" placeholder="PROMO CODE (e.g. TRIM10)" value="${appliedCoupon ? appliedCoupon.code : ''}">
+              <button class="cr3d-promo-btn" onclick="applyCartCoupon()">Apply</button>
+            </div>
+            ${appliedCoupon ? `
+              <div class="cr3d-coupon-applied">
+                <span>✓ ${appliedCoupon.label}</span>
+                <span class="cr3d-coupon-rm" onclick="removeCartCoupon()">✕ Remove</span>
+              </div>
+            ` : ''}
+
+            <!-- Price Ledger -->
+            <div class="cr3d-ledger">
+              <div class="cr3d-ledger-row">
+                <span>Items Subtotal</span>
+                <span class="val">${fmt(subtotal)}</span>
+              </div>
+              ${couponDiscount > 0 ? `
+                <div class="cr3d-ledger-row" style="color:var(--mint);">
+                  <span>Coupon Discount</span>
+                  <span class="val" style="color:var(--mint);">−${fmt(couponDiscount)}</span>
+                </div>
+              ` : ''}
+              <div class="cr3d-ledger-row">
+                <span>${feeConfig.gst.type === 'none' ? 'GST / Tax (waived)' : `GST / Tax${feeConfig.gst.type === 'percent' ? ` (${feeConfig.gst.value}%)` : ''}`}</span>
+                <span class="val">${fmt(fees.gst)}</span>
+              </div>
+              <div class="cr3d-ledger-row">
+                <span>${feeConfig.platformFee.type === 'none' ? 'Platform Fee (waived)' : 'Platform Fee'}</span>
+                <span class="val">${fmt(fees.platformFee)}</span>
+              </div>
+              <div class="cr3d-ledger-row cr3d-ledger-total">
+                <span>Total Payable</span>
+                <span class="val">${fmt(total)}</span>
+              </div>
+            </div>
+
+            <!-- 3D Live Wallet Balance Verification -->
+            <div class="cr3d-wallet-review">
+              <div class="cr3d-wallet-top">
+                <span class="cr3d-wallet-avail">Available Wallet Balance</span>
+                <span class="cr3d-wallet-num">${fmt(walletBalance)}</span>
+              </div>
+              <div class="cr3d-wallet-sim">
+                <span>Balance after order</span>
+                <span style="font-family:var(--mono); font-weight:700; color:${canAfford ? 'var(--text)' : '#ff6b6b'};">
+                  ${canAfford ? fmt(simRemaining) : 'Insufficient Balance'}
+                </span>
+              </div>
+              ${!canAfford ? `
+                <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span style="font-size:10.5px; color:#ff6b6b; font-weight:600;">Short by ${fmt(total - walletBalance)}</span>
+                  <button class="btn-coral" style="padding:4px 10px; font-size:11px;" onclick="showView('wallet')">+ Add Funds</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Mandatory Read Terms & Acceptance Box -->
+            <div class="cr3d-terms-box" id="cr3dTermsBox">
+              <strong>Delivery &amp; Fulfillment Terms:</strong><br>
+              1. Digital gift vouchers will be delivered directly to <strong>${currentUserProfile.email}</strong> within 30 minutes of successful wallet settlement.<br>
+              2. Digital codes are non-refundable and non-cancellable once dispatched.<br>
+              3. Vouchers are valid for 12 months from purchase and backed by 100% genuine brand guarantee.
+            </div>
+            <div class="cr3d-terms-hint" id="cr3dTermsHint">↓ Scroll terms box to unlock agreement</div>
+
+            <label class="check-row" id="cr3dTermsRow" style="margin-bottom:16px; opacity:.5; pointer-events:none; cursor:pointer;">
+              <input type="checkbox" id="cr3dTermsCheck" disabled onchange="update3DCheckoutButtonState()">
+              <span class="checkbox-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="check-label" style="font-size:11.5px;">I have reviewed the order and agree to the <a href="#" onclick="showView('terms'); return false;">Terms of Service</a></span>
+            </label>
+
+            <!-- 3D Confirm & Pay Action Button -->
+            <button class="cr3d-confirm-btn" id="cr3dConfirmBtn" disabled onclick="process3DCartCheckout()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Confirm &amp; Pay ${fmt(total)} via Wallet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Attach 3D Card Tilt & Holographic tracking
+  const cardEl = document.getElementById('cr3dVoucherCard');
+  if(cardEl) attach3DCardTilt(cardEl);
+
+  // Setup Terms Scroll Gate
+  const termsBox = document.getElementById('cr3dTermsBox');
+  const termsCheck = document.getElementById('cr3dTermsCheck');
+  const termsRow = document.getElementById('cr3dTermsRow');
+  const termsHint = document.getElementById('cr3dTermsHint');
+
+  if(termsBox && termsCheck && termsRow && termsHint){
+    const unlock = () => {
+      termsCheck.disabled = false;
+      termsRow.style.opacity = '1';
+      termsRow.style.pointerEvents = 'auto';
+      termsHint.classList.add('done');
+      termsHint.innerHTML = '✓ Terms reviewed &amp; unlocked';
+    };
+
+    termsBox.onscroll = function(){
+      if(this.scrollTop + this.clientHeight >= this.scrollHeight - 6){
+        unlock();
+      }
+    };
+
+    if(termsBox.scrollHeight <= termsBox.clientHeight + 4){
+      unlock();
+    }
+  }
+
+  update3DCheckoutButtonState();
+}
+
+function update3DCheckoutButtonState(){
+  const termsCheck = document.getElementById('cr3dTermsCheck');
+  const confirmBtn = document.getElementById('cr3dConfirmBtn');
+  if(!confirmBtn) return;
+  const subtotal = cartItems.reduce((acc, it) => acc + (it.price * (it.qty || 1)), 0);
+  let couponDiscount = 0;
+  if(appliedCoupon){
+    couponDiscount = appliedCoupon.type === 'percent' ? Math.round(subtotal * appliedCoupon.value / 100) : appliedCoupon.value;
+  }
+  const netSubtotal = Math.max(0, subtotal - couponDiscount);
+  const fees = calculateFees(netSubtotal);
+  const total = fees.total;
+  const canAfford = walletBalance >= total;
+  const isChecked = termsCheck ? termsCheck.checked : false;
+
+  confirmBtn.disabled = !isChecked || !canAfford || cartItems.length === 0;
+  confirmBtn.style.opacity = confirmBtn.disabled ? '0.45' : '1';
+  confirmBtn.style.cursor = confirmBtn.disabled ? 'not-allowed' : 'pointer';
+}
+
+function openPurchaseGate(productId){
+  buyNowAndReview(productId);
+}
+
+function closePurchaseGate(){
+  if(document.getElementById('purchaseGateOverlay')){
+    document.getElementById('purchaseGateOverlay').hidden = true;
+  }
+}
+
+async function process3DCartCheckout(){
+  if(!storeOpen){
+    showSuccess('Store is currently closed — try again later');
+    return;
+  }
+  if(!cartItems || cartItems.length === 0){
+    showSuccess('Your cart is empty');
+    return;
+  }
+  const subtotal = cartItems.reduce((acc, it) => acc + (it.price * (it.qty || 1)), 0);
+  let couponDiscount = 0;
+  if(appliedCoupon){
+    couponDiscount = appliedCoupon.type === 'percent' ? Math.round(subtotal * appliedCoupon.value / 100) : appliedCoupon.value;
+  }
+  const netSubtotal = Math.max(0, subtotal - couponDiscount);
+  const fees = calculateFees(netSubtotal);
+  const total = fees.total;
+
+  if(walletBalance < total){
+    showSuccess('Insufficient wallet balance — please add funds');
+    return;
+  }
+
+  const termsCheck = document.getElementById('cr3dTermsCheck');
+  if(termsCheck && !termsCheck.checked){
+    showSuccess('Please accept the terms & conditions to proceed');
+    return;
+  }
+
+  const confirmBtn = document.getElementById('cr3dConfirmBtn');
+  if(confirmBtn){
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = `<span class="spin-ring" style="width:16px; height:16px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; display:inline-block; animation:spin .6s linear infinite; margin-right:8px;"></span> Processing Order...`;
+  }
+
+  const totalItemsCount = cartItems.reduce((acc, it) => acc + (it.qty || 1), 0);
+  const summaryName = cartItems.length === 1 
+    ? (cartItems[0].qty > 1 ? `${cartItems[0].name} (x${cartItems[0].qty})` : cartItems[0].name)
+    : `${cartItems[0].name} + ${totalItemsCount - 1} more item${totalItemsCount - 1 > 1 ? 's' : ''}`;
+  const primaryBrand = cartItems[0].brand || 'VOUCHTRIM';
+
+  liveOrderCount++;
+  totalRevenue += total;
+  const orderId = generateOrderId();
+
+  const prevBal = walletBalance;
+  walletBalance -= total;
+  renderWalletBalance(walletBalance, prevBal);
+  addWalletTransaction(-total, `Order payment · ${summaryName}`);
+
+  logEvent('🛒', 'Order placed', `${orderId} · ${summaryName} · ${fmt(total)}`);
+  updateAdminStats();
+
+  orders.unshift({
+    id: orderId, item: summaryName, price: netSubtotal, total, status: 'Pending',
+    time: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    createdAt: Date.now(),
+    customerId: currentUserProfile.uid, customerName: currentUserProfile.name,
+    phone: currentUserProfile.phone, email: currentUserProfile.email,
+    deleted: false
+  });
+  renderOrdersAdmin();
+  if(typeof renderCustomerOrders === 'function') renderCustomerOrders();
+
+  const ip = await fetchPublicIp();
+  secureOrderLogs.unshift({
+    orderId, item: summaryName, brand: primaryBrand, price: total,
+    userName: currentUserProfile.name, uid: currentUserProfile.uid, phone: currentUserProfile.phone,
+    ip, time: new Date().toLocaleString('en-IN')
+  });
+  renderSecureOrderLogs();
+
+  // Clear cart
+  cartItems = [];
+  appliedCoupon = null;
+  saveCart();
+
+  // Show 3D success animation
+  document.getElementById('osOrderId').textContent = orderId;
+  document.getElementById('osItem').textContent = summaryName;
+  document.getElementById('osTotal').textContent = fmt(total);
+  document.getElementById('osBalance').textContent = fmt(walletBalance);
+  document.getElementById('orderSuccessOverlay').hidden = false;
+
+  render3DCartReview();
 }
 
 async function placeOrder(brand, itemName, price, gst = 0, platformFee = 0, total = price){
@@ -6012,17 +7325,14 @@ async function placeOrder(brand, itemName, price, gst = 0, platformFee = 0, tota
   totalRevenue += total;
   const orderId = generateOrderId();
 
-  // Wallet deduction — this is what "placing an order via wallet deduction" means: the
-  // total (price + fees) is subtracted from the same balance Add Funds increases.
+  const prevBal = walletBalance;
   walletBalance -= total;
-  renderWalletBalance();
+  renderWalletBalance(walletBalance, prevBal);
   addWalletTransaction(-total, 'Order payment');
 
-  // General audit trail: order event only, no PII
   logEvent('🛒', 'Order placed', `${orderId} · ${itemName} · ${fmt(total)} (item ${fmt(price)} + fees ${fmt(gst + platformFee)})`);
   updateAdminStats();
 
-  // Order lifecycle record — defaults to Pending, editable by admin in Recent Orders
   orders.unshift({
     id: orderId, item: itemName, price, total, status: 'Pending',
     time: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
@@ -6034,7 +7344,6 @@ async function placeOrder(brand, itemName, price, gst = 0, platformFee = 0, tota
   renderOrdersAdmin();
   if(typeof renderCustomerOrders === 'function') renderCustomerOrders();
 
-  // Secure log: full profile + network metadata, admin-only
   const ip = await fetchPublicIp();
   secureOrderLogs.unshift({
     orderId, item: itemName, brand, price: total,
@@ -6289,14 +7598,146 @@ function clearAllLogs(){
   });
 }
 
-// ---- Shared wallet state: single source of truth, rendered everywhere ----
-let walletBalance = 47260;
+// ---- Shared wallet state: single source of truth, rendered everywhere with rich animations ----
 let txnSeq = 0;
-function renderWalletBalance(){
-  document.querySelectorAll('.js-wallet-balance').forEach(el => {
-    el.textContent = '₹' + walletBalance.toLocaleString('en-IN');
-  });
+let displayedWalletBalance = typeof walletBalance === 'number' ? walletBalance : 47260;
+let balanceAnimFrame = null;
+
+function playWalletSound(isCredit){
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if(ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    const now = ctx.currentTime;
+    
+    if(isCredit){
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(784, now); // G5
+      osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.14); // D6
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now); // A4
+      osc.frequency.exponentialRampToValueAtTime(261.63, now + 0.16); // C4
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    }
+  } catch(e) {}
 }
+
+function triggerWalletVisualPulse(delta){
+  const isCredit = delta > 0;
+  const abs = Math.abs(delta);
+  const formattedDelta = (isCredit ? '+' : '−') + '₹' + abs.toLocaleString('en-IN');
+
+  // Trigger pulse classes on all wallet chips
+  document.querySelectorAll('.wallet-chip').forEach(chip => {
+    chip.classList.remove('wallet-pulse-up', 'wallet-pulse-down');
+    void chip.offsetWidth; // force reflow for smooth re-triggering
+    chip.classList.add(isCredit ? 'wallet-pulse-up' : 'wallet-pulse-down');
+    
+    // Floating delta badge on chip
+    const oldDelta = chip.querySelector('.floating-balance-delta');
+    if(oldDelta) oldDelta.remove();
+    const badge = document.createElement('span');
+    badge.className = `floating-balance-delta chip-pos ${isCredit ? 'delta-credit' : 'delta-debit'}`;
+    badge.textContent = formattedDelta;
+    chip.appendChild(badge);
+    setTimeout(() => badge.remove(), 1600);
+  });
+
+  // Trigger pulse classes on balance cards in Wallet view
+  document.querySelectorAll('.balance-card').forEach(card => {
+    card.classList.remove('wallet-card-pulse-up', 'wallet-card-pulse-down');
+    void card.offsetWidth;
+    card.classList.add(isCredit ? 'wallet-card-pulse-up' : 'wallet-card-pulse-down');
+
+    const oldDelta = card.querySelector('.floating-balance-delta');
+    if(oldDelta) oldDelta.remove();
+    const badge = document.createElement('span');
+    badge.className = `floating-balance-delta card-pos ${isCredit ? 'delta-credit' : 'delta-debit'}`;
+    badge.textContent = formattedDelta;
+    card.appendChild(badge);
+    setTimeout(() => badge.remove(), 1600);
+  });
+
+  // Highlight number text
+  document.querySelectorAll('.js-wallet-balance').forEach(numEl => {
+    numEl.classList.remove('pulse-text-up', 'pulse-text-down');
+    void numEl.offsetWidth;
+    numEl.classList.add(isCredit ? 'pulse-text-up' : 'pulse-text-down');
+  });
+
+  playWalletSound(isCredit);
+}
+
+function renderWalletBalance(newVal, oldVal){
+  const target = (typeof newVal === 'number') ? newVal : walletBalance;
+  const start = (typeof oldVal === 'number') ? oldVal : displayedWalletBalance;
+  const delta = target - start;
+
+  walletBalance = target;
+
+  if(delta === 0){
+    displayedWalletBalance = target;
+    const formatted = '₹' + target.toLocaleString('en-IN');
+    document.querySelectorAll('.js-wallet-balance').forEach(el => {
+      el.textContent = formatted;
+    });
+    const osBal = document.getElementById('osBalance');
+    if(osBal && !osBal.classList.contains('js-wallet-balance')) osBal.textContent = formatted;
+    return;
+  }
+
+  // Visual cues (pulsing ring, glow, delta tags)
+  triggerWalletVisualPulse(delta);
+
+  // Smooth rolling number counter animation over 850ms
+  if(balanceAnimFrame) cancelAnimationFrame(balanceAnimFrame);
+  const startTime = performance.now();
+  const duration = 850;
+
+  function updateCounter(now){
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Cubic ease-out
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const currentVal = Math.round(start + delta * ease);
+
+    displayedWalletBalance = currentVal;
+    const formatted = '₹' + currentVal.toLocaleString('en-IN');
+    document.querySelectorAll('.js-wallet-balance').forEach(el => {
+      el.textContent = formatted;
+    });
+    const osBal = document.getElementById('osBalance');
+    if(osBal && !osBal.classList.contains('js-wallet-balance')) osBal.textContent = formatted;
+
+    if(progress < 1){
+      balanceAnimFrame = requestAnimationFrame(updateCounter);
+    } else {
+      displayedWalletBalance = target;
+      const finalFormatted = '₹' + target.toLocaleString('en-IN');
+      document.querySelectorAll('.js-wallet-balance').forEach(el => {
+        el.textContent = finalFormatted;
+      });
+      if(osBal && !osBal.classList.contains('js-wallet-balance')) osBal.textContent = finalFormatted;
+      balanceAnimFrame = null;
+    }
+  }
+
+  balanceAnimFrame = requestAnimationFrame(updateCounter);
+}
+
 function addWalletTransaction(amount, method){
   txnSeq++;
   const isDebit = amount < 0;
@@ -6330,8 +7771,6 @@ const PAYMENT_GATEWAY_DEFS = [
   { key: 'Card', label: 'Card', icon: '💳' },
   { key: 'NetBanking', label: 'Net Banking', icon: '🏛️' }
 ];
-let paymentGateways = JSON.parse(localStorage.getItem('vouchtrim_payment_gateways') || 'null')
-  || { UPI: true, PhonePe: true, GooglePay: true, Card: true, NetBanking: true };
 
 function renderPaymentGatewaysAdmin(){
   const list = document.getElementById('pgList');
@@ -6358,8 +7797,6 @@ function togglePaymentGateway(key, btn){
 renderPaymentGatewaysAdmin();
 
 // ---- Support settings: admin-configurable, drives Profile → Support tab & Banned appeal links ----
-let supportSettings = JSON.parse(localStorage.getItem('vouchtrim_support_settings') || 'null')
-  || { email: 'support@vouchtrim.app', whatsapp: '+91 90000 12345' };
 function renderSupportDisplay(){
   const e = document.getElementById('supportEmailDisplay');
   const w = document.getElementById('supportWhatsappDisplay');
@@ -6397,30 +7834,7 @@ function saveSupportSettings(){
 }
 renderSupportDisplay();
 
-// ---- Activity, device & transaction audit trail ----
-let auditLog = [];
-function logEvent(icon, title, detail){
-  const fp = localStorage.getItem('vouchtrim_device_fp') || 'DEV-UNKNOWN';
-  auditLog.unshift({ icon, title, detail, fp, time: new Date().toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }) });
-  if(auditLog.length > 50) auditLog.pop();
-  renderAuditLog();
-}
-function renderAuditLog(){
-  const list = document.getElementById('auditList');
-  const count = document.getElementById('auditCount');
-  if(!list) return;
-  count.textContent = auditLog.length;
-  list.innerHTML = auditLog.map(e => `
-    <div class="audit-row">
-      <div class="audit-ic" style="background:var(--surface-3);">${e.icon}</div>
-      <div class="audit-body">
-        <h6>${e.title}</h6>
-        <p>${e.detail}</p>
-        <div class="meta">${e.time} · ${e.fp}</div>
-      </div>
-    </div>
-  `).join('');
-}
+// ---- Initial audit logging ----
 logEvent('🔐', 'Device signature captured', 'Session started, fingerprint generated');
 
 // ---- Broadcast push notifications ----
@@ -6536,8 +7950,9 @@ const handleCustomerLogout = handleSignOut;
       if(state.custom){ customError.hidden = false; customInput.style.borderColor = '#ff5a5a'; }
       return;
     }
+    const prevBal = walletBalance;
     walletBalance += state.amount;
-    renderWalletBalance();
+    renderWalletBalance(walletBalance, prevBal);
     addWalletTransaction(state.amount, state.pay);
     showSuccess(`₹${state.amount.toLocaleString('en-IN')} added via ${state.pay}`);
     logEvent('💰', 'Wallet top-up', `₹${state.amount.toLocaleString('en-IN')} added via ${state.pay}`);
