@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VouchTrim — Gift cards, delivered in minutes</title>
-<link rel="icon" type="image/svg+xml" href="vouchtrim-icon.svg">
+<link rel="icon" type="image/svg+xml" href="/vouchtrim-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -241,6 +241,45 @@
     position:absolute; top:-4px; right:-4px; background:var(--coral); color:#fff;
     font-size:9.5px; font-weight:700; width:16px; height:16px; border-radius:50%;
     display:flex; align-items:center; justify-content:center; border:2px solid var(--bg);
+    transition:transform .2s cubic-bezier(0.2, 1.4, 0.3, 1);
+  }
+  .rail-btn[data-view="cart"], .bn-item[data-view="cart"]{ position:relative; }
+  .rail-btn[data-view="cart"] .cart-badge{ top:4px; right:4px; width:15px; height:15px; font-size:9px; }
+  .bn-item[data-view="cart"] .cart-badge{ top:2px; right:calc(50% - 18px); width:15px; height:15px; font-size:9px; }
+
+  /* ===== Cart Icon Shake & Bounce Visual Feedback ===== */
+  .cart-bounce{
+    animation:cartButtonGlow .65s ease-out;
+  }
+  .cart-svg-shake{
+    animation:cartIconBounce .65s cubic-bezier(0.2, 1.25, 0.3, 1) forwards;
+    transform-origin:center center;
+  }
+  .cart-badge-bounce{
+    animation:cartBadgePop .55s cubic-bezier(0.2, 1.45, 0.3, 1) forwards;
+  }
+
+  @keyframes cartIconBounce{
+    0% { transform:scale(1) rotate(0deg) translateY(0); }
+    15% { transform:scale(1.3) rotate(-16deg) translateY(-3px); color:var(--coral-2); }
+    30% { transform:scale(1.22) rotate(14deg) translateY(-2px); color:var(--coral); }
+    45% { transform:scale(1.14) rotate(-9deg) translateY(-1px); }
+    60% { transform:scale(1.08) rotate(5deg) translateY(0); }
+    75% { transform:scale(1.03) rotate(-2deg); }
+    100% { transform:scale(1) rotate(0deg) translateY(0); }
+  }
+
+  @keyframes cartBadgePop{
+    0% { transform:scale(0.4); opacity:.4; }
+    45% { transform:scale(1.5); }
+    75% { transform:scale(0.9); }
+    100% { transform:scale(1); opacity:1; }
+  }
+
+  @keyframes cartButtonGlow{
+    0% { box-shadow:0 0 0 0 rgba(255,107,69,.7); border-color:var(--coral); }
+    40% { box-shadow:0 0 0 8px rgba(255,107,69,0), 0 0 16px rgba(255,107,69,.4); border-color:var(--coral-2); }
+    100% { box-shadow:0 0 0 0 rgba(255,107,69,0); }
   }
   .wallet-chip{
     display:flex; align-items:center; gap:8px;
@@ -933,12 +972,63 @@
   @media (min-width:560px){ .adm-stats{grid-template-columns:repeat(4,1fr);} }
   .adm-stat{
     background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px;
-    position:relative; overflow:hidden;
+    position:relative; overflow:hidden; transition:all .2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor:pointer; user-select:none; text-align:left; outline:none;
+    display:flex; flex-direction:column;
   }
-  .adm-stat-ic{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px; margin-bottom:10px;}
-  .adm-stat-v{font-family:var(--display); font-size:19px; font-weight:700;}
-  .adm-stat-l{font-size:11px; color:var(--text-dim); margin-top:2px;}
+  .adm-stat:hover{
+    border-color:var(--coral); transform:translateY(-2px);
+    box-shadow:0 8px 24px -6px rgba(0,0,0,.45);
+  }
+  .adm-stat:active{
+    transform:translateY(0) scale(0.98);
+  }
+  .adm-stat-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .adm-stat-ic{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px;}
+  .adm-stat-hint{font-size:10px; font-weight:700; color:var(--coral-2); opacity:0; transition:opacity .15s ease;}
+  .adm-stat:hover .adm-stat-hint{opacity:1;}
+  .adm-stat-v{font-family:var(--display); font-size:20px; font-weight:700; color:var(--text); line-height:1.1;}
+  .adm-stat-l{font-size:11.5px; color:var(--text-dim); margin-top:4px; font-weight:600;}
+  .adm-stat-sub{font-size:10px; color:var(--text-faint); margin-top:2px;}
   .adm-stat-bar{position:absolute; bottom:0; left:0; right:0; height:3px;}
+
+  /* Order Pipeline Section */
+  .order-pipeline-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:10px;
+  }
+  @media (min-width:768px){ .order-pipeline-grid{grid-template-columns:repeat(4,1fr);} }
+  .order-pipeline-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px 14px;
+    display:flex; flex-direction:column; position:relative; overflow:hidden;
+    transition:all .22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor:pointer; text-align:left; user-select:none; outline:none;
+  }
+  .order-pipeline-card:hover{
+    border-color:var(--coral); transform:translateY(-3px);
+    box-shadow:0 10px 26px -6px rgba(0,0,0,.5);
+  }
+  .order-pipeline-card:active{
+    transform:translateY(0) scale(0.98);
+  }
+  .opc-top{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;
+  }
+  .opc-icon{
+    width:32px; height:32px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700;
+  }
+  .opc-val{
+    font-family:var(--display); font-size:24px; font-weight:700; color:var(--text); line-height:1.1;
+  }
+  .opc-label{
+    font-size:12px; font-weight:600; color:var(--text-dim); margin-top:4px;
+  }
+  .opc-sub{
+    font-family:var(--mono); font-size:11px; color:var(--text-faint); margin-top:2px; font-weight:500;
+  }
+  .opc-action{
+    font-size:11px; font-weight:700; color:var(--coral-2); margin-top:10px; display:flex; align-items:center; gap:4px;
+  }
 
   .manage-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
   @media (min-width:560px){ .manage-grid{max-width:520px;} }
@@ -1704,7 +1794,59 @@
   .os-details{background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px 16px; text-align:left; margin-bottom:18px;}
   .os-row{display:flex; justify-content:space-between; font-size:12.5px; padding:4px 0; color:var(--text-dim);}
   .os-row span:last-child{font-family:var(--mono); color:var(--text); font-weight:600;}
-  .os-status-pill{display:inline-block; background:rgba(255,193,79,.14); color:#ffc14f; font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:100px;}
+  .os-status-pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:100px;
+    transition:all .35s cubic-bezier(0.2, 0.8, 0.2, 1), background .4s ease, color .4s ease, border-color .4s ease, box-shadow .4s ease, transform .35s cubic-bezier(0.2, 1.25, 0.3, 1);
+    white-space:nowrap;
+    will-change:transform, background, color, box-shadow;
+  }
+  .os-status-pill.status-pending, .os-status-pill:not([class*="status-"]){
+    background:rgba(245,158,11,.14); color:#f59e0b; border:1px solid rgba(245,158,11,.28);
+  }
+  .os-status-pill.status-processing{
+    background:rgba(139,92,246,.15); color:#a78bfa; border:1px solid rgba(139,92,246,.3);
+  }
+  .os-status-pill.status-delivered, .os-status-pill.status-accepted{
+    background:rgba(47,209,128,.16); color:var(--mint); border:1px solid rgba(47,209,128,.35);
+  }
+  .os-status-pill.status-cancelled, .os-status-pill.status-rejected{
+    background:rgba(255,90,90,.14); color:#ff6b6b; border:1px solid rgba(255,90,90,.28);
+  }
+
+  .os-status-pill.status-transition-delivered{
+    animation:statusDeliveredPop .75s cubic-bezier(0.2, 1.3, 0.3, 1) forwards;
+  }
+
+  @keyframes statusDeliveredPop{
+    0%{
+      transform:scale(0.92);
+      background:rgba(245,158,11,.25);
+      color:#f59e0b;
+      border-color:rgba(245,158,11,.4);
+      box-shadow:0 0 0 0 rgba(47,209,128,0);
+    }
+    35%{
+      transform:scale(1.22);
+      background:rgba(47,209,128,.35);
+      color:#2fd180;
+      border-color:#2fd180;
+      box-shadow:0 0 0 6px rgba(47,209,128,.3), 0 4px 18px rgba(47,209,128,.45);
+    }
+    65%{
+      transform:scale(1.05);
+      background:rgba(47,209,128,.22);
+      color:#2fd180;
+      box-shadow:0 0 0 3px rgba(47,209,128,.15);
+    }
+    100%{
+      transform:scale(1);
+      background:rgba(47,209,128,.16);
+      color:var(--mint);
+      border-color:rgba(47,209,128,.35);
+      box-shadow:0 0 0 0 rgba(47,209,128,0);
+    }
+  }
 
   /* ===== Global & Overlay Hidden State Safety ===== */
   [hidden],
@@ -2079,12 +2221,12 @@
         <path d="m1 1 22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
       </svg>
     </div>
-    <h2 style="font-family:var(--display); font-size:22px; font-weight:800; color:#ff6b6b; margin-bottom:8px;">No Internet Connection</h2>
+    <h2 style="font-family:var(--display); font-size:22px; font-weight:800; color:#ff6b6b; margin-bottom:8px;">Network Unavailable</h2>
     <p style="font-size:13.5px; color:var(--text-dim); line-height:1.6; margin-bottom:20px;">
       You appear to be offline. VouchTrim requires an active internet connection to process instant vouchers and verify wallet balances.
     </p>
     <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:20px; font-family:var(--mono); font-size:12px; color:var(--text-faint);">
-      Status: <span style="color:#ff6b6b;" id="offlineStatusText">Reconnecting automatically…</span>
+      Status: <span style="color:#ff6b6b;" id="offlineStatusText">Network Unavailable — Reconnecting automatically…</span>
     </div>
     <button class="btn-coral" style="width:100%; padding:12px;" onclick="checkNetworkConnection(true)">
       Retry Connection Now
@@ -2601,7 +2743,7 @@
     <div class="rail-nav">
       <button class="rail-btn active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="tip" data-i18n="nav.home">Home</span></button>
       <button class="rail-btn" data-view="browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tip" data-i18n="nav.browse">Browse</span></button>
-      <button class="rail-btn" data-view="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="tip" data-i18n="nav.cart">Cart</span></button>
+      <button class="rail-btn" data-view="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="cart-badge" style="display:none;">0</span><span class="tip" data-i18n="nav.cart">Cart</span></button>
       <button class="rail-btn" data-view="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M16 15h2"/></svg><span class="tip" data-i18n="nav.wallet">Wallet</span></button>
       <button class="rail-btn" data-view="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4.2 5-6 8-6s6.4 1.8 8 6"/></svg><span class="tip" data-i18n="nav.profile">Profile</span></button>
     </div>
@@ -2830,8 +2972,26 @@
           <div class="detail-row"><span class="k">Display Mode</span><span class="v" id="detailDisplayMode">Dark</span></div>
           <div class="detail-row"><span class="k">Preferred Language</span><span class="v" id="detailLang">English</span></div>
           <div class="detail-row"><span class="k">Account Status</span><span class="v" id="detailStatus" style="color:var(--mint); font-weight:700;">Active · Rewards Unlocked</span></div>
-          <div class="detail-row"><span class="k">Registered IP</span><span class="v" id="detailRegisteredIp" style="font-family:var(--mono); font-size:12px;">127.0.0.1</span></div>
+          <div class="detail-row"><span class="k">Registered IP</span><span class="v" id="detailRegisteredIp" style="font-family:var(--mono); font-size:12px;">103.152.112.42</span></div>
+          <div class="detail-row"><span class="k">Mobile IP</span><span class="v" id="detailMobileIp" style="font-family:var(--mono); font-size:12px;">157.48.22.189</span></div>
+          <div class="detail-row"><span class="k">Network IP</span><span class="v" id="detailNetworkIp" style="font-family:var(--mono); font-size:12px;">192.168.1.104</span></div>
           <div class="detail-row"><span class="k">This Device</span><span class="v" id="deviceFpDisplayProfile" style="font-family:var(--mono); font-size:12px;">—</span></div>
+        </div>
+
+        <!-- WhatsApp Custom Order Assistance Card -->
+        <div style="background:linear-gradient(135deg, rgba(37,211,102,.12), rgba(37,211,102,.04)); border:1px solid rgba(37,211,102,.3); border-radius:14px; padding:16px; margin-top:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:13.5px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:6px;">
+              <span style="color:#25D366; font-size:16px;">💬</span> Custom Order &amp; Assistance
+            </div>
+            <div style="font-size:12px; color:var(--text-dim); margin-top:2px;">
+              Can't find the voucher you need? Send a pre-filled customized order request to our admin on WhatsApp.
+            </div>
+          </div>
+          <button type="button" class="btn-coral" style="background:#25D366; border-color:#25D366; color:#06210f; font-weight:700; padding:10px 18px; font-size:12.5px; display:inline-flex; align-items:center; gap:7px;" onclick="continueOnWhatsAppForCustomOrder()">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px;"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+            Continue on WhatsApp
+          </button>
         </div>
       </div>
 
@@ -2864,8 +3024,21 @@
       <!-- Support -->
       <div class="pf-panel" id="pf-support" hidden>
         <div class="sec-head" style="margin-top:4px;"><h3 data-i18n="home.support">Support &amp; Helpdesk</h3></div>
+        
+        <!-- Highlighted WhatsApp Action -->
+        <div style="background:linear-gradient(135deg, rgba(37,211,102,.14), rgba(37,211,102,.05)); border:1px solid rgba(37,211,102,.35); border-radius:14px; padding:16px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:14px; font-weight:700; color:var(--text);">Need a Customized Order?</div>
+            <div style="font-size:12px; color:var(--text-dim); margin-top:2px;">Chat directly with the administrator on WhatsApp to request specific gift vouchers.</div>
+          </div>
+          <button type="button" class="btn-coral" style="background:#25D366; border-color:#25D366; color:#06210f; font-weight:700; padding:10px 18px; font-size:13px; display:inline-flex; align-items:center; gap:7px;" onclick="continueOnWhatsAppForCustomOrder()">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px;"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+            Continue on WhatsApp
+          </button>
+        </div>
+
         <div class="profile-list">
-          <div class="profile-row" style="cursor:pointer;" onclick="openWhatsAppSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg><span>Chat on WhatsApp · <span id="supportWhatsappDisplay" style="color:var(--text-dim); font-weight:500;">+91 90000 12345</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+          <div class="profile-row" style="cursor:pointer;" onclick="continueOnWhatsAppForCustomOrder()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9.2 8.4A8.5 8.5 0 0 1 3 12a8.4 8.4 0 0 1 8.4-8.5 8.5 8.5 0 0 1 8.5 8.5Z"/></svg><span>Chat on WhatsApp · <span id="supportWhatsappDisplay" style="color:var(--text-dim); font-weight:500;">+91 90000 12345</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
           <div class="profile-row" style="cursor:pointer;" onclick="openEmailSupport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg><span>Support Email · <span id="supportEmailDisplay" style="color:var(--text-dim); font-weight:500;">support@vouchtrim.app</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
           <div class="profile-row" style="cursor:pointer;" onclick="openContactEmailDirect()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Official Contact Email · <span id="contactEmailDisplay" style="color:var(--coral-2); font-weight:700;">contact@vouchtrim.app</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
           <div class="profile-row" style="cursor:pointer;" onclick="openFaqModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 1.7-2.8 3.3M12 16.5h.01"/></svg><span>FAQs</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
@@ -3295,13 +3468,112 @@
       </div>
 
       <div class="adm-stats">
-        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(139,127,240,.16);">👥</div><div class="adm-stat-v" id="statTotalUsers">2</div><div class="adm-stat-l">Registered Users</div><div class="adm-stat-bar" style="background:var(--lavender);"></div></div>
-        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(47,209,128,.16);">🟢</div><div class="adm-stat-v" id="statOnlineUsers">1</div><div class="adm-stat-l">Live Online</div><div class="adm-stat-bar" style="background:var(--mint);"></div></div>
-        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(255,107,69,.16);">📦</div><div class="adm-stat-v" id="statLiveOrders">0</div><div class="adm-stat-l">Live Orders</div><div class="adm-stat-bar" style="background:var(--coral);"></div></div>
-        <div class="adm-stat"><div class="adm-stat-ic" style="background:rgba(255,193,79,.16);">💰</div><div class="adm-stat-v" id="statRevenue">₹47,260</div><div class="adm-stat-l">Wallet Pool</div><div class="adm-stat-bar" style="background:#ffc14f;"></div></div>
+        <button type="button" class="adm-stat" onclick="showView('admincustomers')" title="Click to manage all registered users">
+          <div class="adm-stat-top">
+            <div class="adm-stat-ic" style="background:rgba(139,127,240,.16);">👥</div>
+            <span class="adm-stat-hint">Manage →</span>
+          </div>
+          <div class="adm-stat-v" id="statTotalUsers">2</div>
+          <div class="adm-stat-l">Registered Users</div>
+          <div class="adm-stat-sub">Accounts verified</div>
+          <div class="adm-stat-bar" style="background:var(--lavender);"></div>
+        </button>
+        <button type="button" class="adm-stat" onclick="document.getElementById('liveSessionsSection').scrollIntoView({behavior:'smooth', block:'start'})" title="Click to view Real-Time Live Connected Sessions">
+          <div class="adm-stat-top">
+            <div class="adm-stat-ic" style="background:rgba(47,209,128,.16);">🟢</div>
+            <span class="adm-stat-hint">View Live ↓</span>
+          </div>
+          <div class="adm-stat-v" id="statOnlineUsers">1</div>
+          <div class="adm-stat-l">Live Online</div>
+          <div class="adm-stat-sub">Active connections</div>
+          <div class="adm-stat-bar" style="background:var(--mint);"></div>
+        </button>
+        <button type="button" class="adm-stat" onclick="openAdminOrdersWithFilter('active')" title="Click to view all active live orders">
+          <div class="adm-stat-top">
+            <div class="adm-stat-ic" style="background:rgba(255,107,69,.16);">📦</div>
+            <span class="adm-stat-hint">Orders →</span>
+          </div>
+          <div class="adm-stat-v" id="statLiveOrders">0</div>
+          <div class="adm-stat-l">Live Orders</div>
+          <div class="adm-stat-sub">Pending fulfillment</div>
+          <div class="adm-stat-bar" style="background:var(--coral);"></div>
+        </button>
+        <button type="button" class="adm-stat" onclick="showView('admincustomers')" title="Click to view user balances & wallet liquidity pool">
+          <div class="adm-stat-top">
+            <div class="adm-stat-ic" style="background:rgba(255,193,79,.16);">💰</div>
+            <span class="adm-stat-hint">Balances →</span>
+          </div>
+          <div class="adm-stat-v" id="statRevenue">₹47,260</div>
+          <div class="adm-stat-l">Wallet Pool</div>
+          <div class="adm-stat-sub">Total user deposits</div>
+          <div class="adm-stat-bar" style="background:#ffc14f;"></div>
+        </button>
       </div>
 
-      <div class="sec-head" style="margin-top:26px;"><h3>Real-Time Live Connected Sessions</h3></div>
+      <!-- ORDER QUANTITIES & STATUS PIPELINE SECTION -->
+      <div class="sec-head" style="margin-top:26px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; width:100%; flex-wrap:wrap; gap:8px;">
+          <h3>Order Quantities &amp; Status Pipeline</h3>
+          <button class="cust-reactivate" style="padding:5px 12px; font-size:11.5px;" onclick="showView('adminallorders')">All Orders Table →</button>
+        </div>
+      </div>
+      <p class="sub" style="margin-bottom:10px;">Real-time breakdown of orders by status. Click any card to inspect or update those orders.</p>
+
+      <div class="order-pipeline-grid">
+        <!-- Pending Orders -->
+        <div class="order-pipeline-card" onclick="openAdminOrdersWithFilter('pending')" title="Click to view Pending orders">
+          <div class="opc-top">
+            <div class="opc-icon" style="background:rgba(245,158,11,.16); color:#f59e0b;">⏳</div>
+            <span class="os-status-pill status-pending" style="font-size:10.5px; padding:2px 8px;">Pending</span>
+          </div>
+          <div class="opc-val" id="statPendingOrdersQty">0</div>
+          <div class="opc-label">Pending Orders</div>
+          <div class="opc-sub" id="statPendingOrdersVal">₹0 total</div>
+          <div class="opc-action">Review Pending →</div>
+          <div class="adm-stat-bar" style="background:#f59e0b;"></div>
+        </div>
+
+        <!-- Confirmed / Processing Orders -->
+        <div class="order-pipeline-card" onclick="openAdminOrdersWithFilter('confirmed')" title="Click to view Confirmed / Processing orders">
+          <div class="opc-top">
+            <div class="opc-icon" style="background:rgba(139,92,246,.16); color:#a78bfa;">⚙️</div>
+            <span class="os-status-pill status-processing" style="font-size:10.5px; padding:2px 8px;">Confirmed</span>
+          </div>
+          <div class="opc-val" id="statConfirmedOrdersQty">0</div>
+          <div class="opc-label">Confirmed Orders</div>
+          <div class="opc-sub" id="statConfirmedOrdersVal">₹0 total</div>
+          <div class="opc-action">Track Processing →</div>
+          <div class="adm-stat-bar" style="background:var(--lavender);"></div>
+        </div>
+
+        <!-- Delivered Orders -->
+        <div class="order-pipeline-card" onclick="openAdminOrdersWithFilter('delivered')" title="Click to view Delivered orders">
+          <div class="opc-top">
+            <div class="opc-icon" style="background:rgba(47,209,128,.16); color:var(--mint);">✓</div>
+            <span class="os-status-pill status-delivered" style="font-size:10.5px; padding:2px 8px;">Delivered</span>
+          </div>
+          <div class="opc-val" id="statDeliveredOrdersQty">0</div>
+          <div class="opc-label">Delivered Orders</div>
+          <div class="opc-sub" id="statDeliveredOrdersVal">₹0 total</div>
+          <div class="opc-action">View Fulfilled →</div>
+          <div class="adm-stat-bar" style="background:var(--mint);"></div>
+        </div>
+
+        <!-- Cancelled / Rejected Orders -->
+        <div class="order-pipeline-card" onclick="openAdminOrdersWithFilter('rejected')" title="Click to view Cancelled / Rejected orders">
+          <div class="opc-top">
+            <div class="opc-icon" style="background:rgba(255,90,90,.16); color:#ff6b6b;">✕</div>
+            <span class="os-status-pill status-cancelled" style="font-size:10.5px; padding:2px 8px;">Cancelled</span>
+          </div>
+          <div class="opc-val" id="statCancelledOrdersQty">0</div>
+          <div class="opc-label">Cancelled Orders</div>
+          <div class="opc-sub" id="statCancelledOrdersVal">₹0 total</div>
+          <div class="opc-action">Audit Cancelled →</div>
+          <div class="adm-stat-bar" style="background:#ff5a5a;"></div>
+        </div>
+      </div>
+
+      <div class="sec-head" id="liveSessionsSection" style="margin-top:26px;"><h3>Real-Time Live Connected Sessions</h3></div>
       <div class="panel">
         <div class="txn-head" style="margin-bottom:6px;">
           <h4>Active Network Connections <span class="rtc-live-dot"></span></h4>
@@ -3864,10 +4136,12 @@
       <p class="sub" style="margin-bottom:14px;">Every order ever placed this session — active, accepted, and deleted/rejected — with date filters and an Excel export.</p>
 
       <div class="order-filter-row">
-        <button class="order-filter-chip active" data-filter="all" onclick="setOrderCategoryFilter('all', this)">All</button>
-        <button class="order-filter-chip" data-filter="active" onclick="setOrderCategoryFilter('active', this)">Active</button>
-        <button class="order-filter-chip" data-filter="accepted" onclick="setOrderCategoryFilter('accepted', this)">Accepted</button>
-        <button class="order-filter-chip" data-filter="rejected" onclick="setOrderCategoryFilter('rejected', this)">Deleted / Rejected</button>
+        <button class="order-filter-chip active" data-filter="all" onclick="setOrderCategoryFilter('all', this)">All Orders</button>
+        <button class="order-filter-chip" data-filter="pending" onclick="setOrderCategoryFilter('pending', this)">Pending</button>
+        <button class="order-filter-chip" data-filter="confirmed" onclick="setOrderCategoryFilter('confirmed', this)">Confirmed / Processing</button>
+        <button class="order-filter-chip" data-filter="delivered" onclick="setOrderCategoryFilter('delivered', this)">Delivered</button>
+        <button class="order-filter-chip" data-filter="rejected" onclick="setOrderCategoryFilter('rejected', this)">Cancelled / Rejected</button>
+        <button class="order-filter-chip" data-filter="active" onclick="setOrderCategoryFilter('active', this)">All Active</button>
       </div>
       <div class="order-filter-row">
         <button class="order-filter-chip date-chip active" data-date="all" onclick="setOrderDateFilter('all', this)">All dates</button>
@@ -3912,7 +4186,7 @@
 <nav class="bottomnav">
   <button class="bn-item active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span data-i18n="nav.home">Home</span></button>
   <button class="bn-item" data-view="browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="nav.browse">Browse</span></button>
-  <button class="bn-item" data-view="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg><span data-i18n="nav.cart">Cart</span></button>
+  <button class="bn-item" data-view="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h4l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="cart-badge" style="display:none;">0</span><span data-i18n="nav.cart">Cart</span></button>
   <button class="bn-item" data-view="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg><span data-i18n="nav.wallet">Wallet</span></button>
   <button class="bn-item" data-view="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4.2 5-6 8-6s6.4 1.8 8 6"/></svg><span data-i18n="nav.profile">Profile</span></button>
 </nav>
@@ -3947,11 +4221,26 @@ let signupRequests = [
 let storeOpen = localStorage.getItem('vouchtrim_store_open') !== 'false';
 let maintenanceMode = localStorage.getItem('vouchtrim_maintenance_mode') === 'true';
 let lastViewBeforeLegal = 'login';
-let currentUserProfile = { name: 'Rahul Sharma', uid: '202600001', phone: '+91 98765 43210', email: 'rahul@gmail.com', gender: 'Male', dob: '14 May 1998', joinedDate: '02 Jan 2026', balance: 47260 };
+let currentUserProfile = { 
+  name: 'Rahul Sharma', 
+  uid: '202600001', 
+  phone: '+91 98765 43210', 
+  whatsapp: '+91 98765 43210', 
+  email: 'rahul@gmail.com', 
+  gender: 'Male', 
+  dob: '14 May 1998', 
+  joinedDate: '02 Jan 2026', 
+  balance: 47260,
+  registeredIp: '103.152.112.42',
+  mobileIp: '157.48.22.189',
+  networkIp: '192.168.1.104'
+};
 let captchaSize = localStorage.getItem('vouchtrim_captcha_size') || 'small';
 let showDemoCredentials = localStorage.getItem('vouchtrim_show_demo_creds') !== 'false';
 let customLogo = localStorage.getItem('vouchtrim_custom_logo') || null;
-let clientIpAddress = '127.0.0.1';
+let clientIpAddress = '103.152.112.42';
+let mobileIpAddress = '157.48.22.189';
+let networkIpAddress = '192.168.1.104';
 let allowDemoLogin = localStorage.getItem('vouchtrim_allow_demo_login') !== 'false';
 let activeLiveSessions = [];
 let vpnViolationsList = [];
@@ -4049,11 +4338,13 @@ function applyDemoCredentialsVisibility(){
 })();
 
 // ---- Custom logo upload & brand asset rendering ----
+const DEFAULT_APP_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%" fill="none"><defs><linearGradient id="vtLeftRibbon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C084FC"/><stop offset="35%" stop-color="#A855F7"/><stop offset="70%" stop-color="#7E22CE"/><stop offset="100%" stop-color="#6B21A8"/></linearGradient><linearGradient id="vtRibbonFold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#581C87"/><stop offset="50%" stop-color="#4C1D95"/><stop offset="100%" stop-color="#311042"/></linearGradient><linearGradient id="vtTicketGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6D28D9"/><stop offset="40%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#9333EA"/></linearGradient><filter id="vtShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#6B21A8" flood-opacity="0.4"/></filter></defs><g id="vouchtrim-mark" filter="url(#vtShadow)" transform="translate(10, 8)"><path d="M 98 122 C 104 120 114 108 118 96 L 126 78 C 122 72 108 72 98 84 L 88 98 C 80 110 88 122 98 122 Z" fill="url(#vtRibbonFold)"/><path d="M 48 26 C 42 26 36 32 40 42 L 82 136 C 88 150 106 154 118 144 C 126 138 132 126 130 112 L 124 96 C 118 106 108 116 98 116 C 90 116 84 108 80 98 L 58 34 C 56 28 52 26 48 26 Z" fill="url(#vtLeftRibbon)"/><g transform="rotate(24, 122, 70)"><path d="M 98 16 C 98 11, 102 7, 107 7 L 141 7 C 146 7, 150 11, 150 16 L 150 34 C 144 34, 139 39, 139 45 C 139 51, 144 56, 150 56 L 150 102 C 150 107, 146 111, 141 111 L 107 111 C 102 111, 98 107, 98 102 L 98 56 C 104 56, 109 51, 109 45 C 109 39, 104 34, 98 34 Z" fill="url(#vtTicketGrad)"/><line x1="102" y1="56" x2="146" y2="56" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="3.5,3.5" stroke-linecap="round" opacity="0.8"/><g transform="translate(124, 31) scale(1.15)"><circle cx="-6.5" cy="-6.5" r="3.2" stroke="#ffffff" stroke-width="2.4" fill="none"/><line x1="7.5" y1="-8" x2="-7.5" y2="8" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/><circle cx="6.5" cy="6.5" r="3.2" stroke="#ffffff" stroke-width="2.4" fill="none"/></g></g></g></svg>`;
+
 function getAppLogoHTML(extraClass = ''){
   if(customLogo){
     return `<img src="${customLogo}" alt="Logo" class="${extraClass}" style="width:100%; height:100%; object-fit:contain;" referrerpolicy="no-referrer">`;
   }
-  return `<img src="vouchtrim-icon.svg" alt="VouchTrim" class="${extraClass}" style="width:100%; height:100%; object-fit:contain;" referrerpolicy="no-referrer">`;
+  return `<img src="/vouchtrim-icon.svg" alt="VouchTrim" class="${extraClass}" style="width:100%; height:100%; object-fit:contain;" onerror="this.onerror=null; this.outerHTML=DEFAULT_APP_LOGO_SVG;" referrerpolicy="no-referrer">`;
 }
 
 function applyCustomLogo(){
@@ -4195,9 +4486,53 @@ function renderTrending(){
   if(typeof attachAllTilts === 'function') attachAllTilts();
 }
 
-function renderCategoryList(){
+function renderBrowseWithSearch(filterQuery = ''){
   const el = document.getElementById('catList');
   if(!el) return;
+  const q = filterQuery.trim().toLowerCase();
+
+  if(q){
+    const matchingProducts = products.filter(p => {
+      const nameMatch = p.name.toLowerCase().includes(q);
+      const brandMatch = p.brand.toLowerCase().includes(q);
+      const descMatch = (p.description || '').toLowerCase().includes(q);
+      const catMatch = (p.cat || '').toLowerCase().includes(q);
+      return nameMatch || brandMatch || descMatch || catMatch;
+    });
+
+    if(matchingProducts.length > 0){
+      el.innerHTML = `
+        <div style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-family:var(--display); font-size:16px; font-weight:700; color:var(--text);">
+              Search Results for "${filterQuery}" (${matchingProducts.length})
+            </h3>
+            <span style="font-size:11.5px; color:var(--mint); font-weight:600;">✓ Live Filter Active</span>
+          </div>
+          <div class="trending-grid" style="grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));">
+            ${matchingProducts.map(productCard).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      el.innerHTML = `
+        <div class="dashed-empty" style="padding:28px 16px; text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">🔍</div>
+          <div style="font-size:14px; font-weight:700; color:var(--text); margin-bottom:4px;">No gift vouchers found for "${filterQuery}"</div>
+          <p style="font-size:12px; color:var(--text-dim); max-width:360px; margin:0 auto 16px;">
+            We can source any gift card or brand voucher for you on demand.
+          </p>
+          <button type="button" class="btn-coral" style="background:#25D366; border-color:#25D366; color:#06210f; font-weight:700; padding:10px 18px; font-size:12.5px; display:inline-flex; align-items:center; gap:7px;" onclick="continueOnWhatsAppForCustomOrder()">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px;"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+            Continue on WhatsApp for Custom Order
+          </button>
+        </div>
+      `;
+    }
+    if(typeof attachAllTilts === 'function') setTimeout(attachAllTilts, 50);
+    return;
+  }
+
   el.innerHTML = categories.map(c => {
     const items = products.filter(p => p.cat === c.key).map(productCard).join('');
     const count = products.filter(p => p.cat === c.key).length;
@@ -4213,6 +4548,20 @@ function renderCategoryList(){
     </div>`;
   }).join('');
   if(typeof attachAllTilts === 'function') attachAllTilts();
+}
+
+function renderCategoryList(){
+  const searchInput = document.getElementById('searchInput');
+  const currentQ = searchInput ? searchInput.value : '';
+  renderBrowseWithSearch(currentQ);
+}
+
+// Hook Search Input for instant live search
+const browseSearchInput = document.getElementById('searchInput');
+if(browseSearchInput){
+  browseSearchInput.addEventListener('input', (e) => {
+    renderBrowseWithSearch(e.target.value);
+  });
 }
 
 renderTrending();
@@ -4479,12 +4828,17 @@ function renderCustomerOrders(){
     wrap.innerHTML = '<div class="dashed-empty">No orders yet — your purchases will appear here.</div>';
     return;
   }
-  wrap.innerHTML = userOrders.map(o => `
+  wrap.innerHTML = userOrders.map(o => {
+    const sLower = (o.status || 'pending').toLowerCase();
+    const isDelivered = sLower === 'delivered' || sLower === 'accepted';
+    return `
     <div class="cust-row" style="margin-bottom:10px;">
       <div class="cust-info">
         <div style="display:flex; align-items:center; gap:8px;">
           <h4 style="margin:0;">${o.item}</h4>
-          <span class="os-status-pill" style="font-size:10px; padding:2px 8px; ${o.status === 'Accepted' ? 'background:rgba(47,209,128,.15); color:var(--mint);' : ''}">${o.status}</span>
+          <span class="os-status-pill status-${sLower} ${o._justDelivered ? 'status-transition-delivered' : ''}">
+            ${isDelivered ? '✓ ' : ''}${o.status}
+          </span>
         </div>
         <p style="margin:4px 0 0; font-size:11.5px; color:var(--text-dim);">${o.id} · ${o.time}</p>
       </div>
@@ -4492,7 +4846,7 @@ function renderCustomerOrders(){
         <div style="font-family:var(--mono); font-weight:700; color:var(--coral-2); font-size:14px;">${fmt(o.total)}</div>
       </div>
     </div>
-  `).join('');
+  `}).join('');
 }
 
 function openFaqModal(){
@@ -4565,6 +4919,7 @@ function updateChromeForAuth(){
   if(typeof syncMaintenanceToggleUI === 'function') syncMaintenanceToggleUI();
   if(typeof syncStoreToggleUI === 'function') syncStoreToggleUI();
   if(typeof renderViolationsPage === 'function') renderViolationsPage();
+  if(typeof updateAdminStats === 'function') updateAdminStats();
   const ticker = document.getElementById('promoTicker');
   if(ticker && typeof renderTicker === 'function'){
     if(!showChrome){ ticker.hidden = true; }
@@ -4629,6 +4984,12 @@ function showView(name){
   if(socket && socket.connected){
     socket.emit('user:page_change', name);
   }
+  
+  // Show 3D logo loading animation during major screen navigations
+  if(['home', 'browse', 'cart', 'wallet', 'profile', 'admin'].includes(name)){
+    triggerPage3DAnimation('VouchTrim', titles[name] ? titles[name][1] : 'Instant Digital Exchange', 3500);
+  }
+
   window.scrollTo({top:0, behavior:'smooth'});
 }
 document.querySelectorAll('[data-view]').forEach(el => {
@@ -4800,22 +5161,34 @@ function toggleAllowDemoLogin(btn){
   }).catch(() => {});
 }
 
-// ---- 3D Page Open & View Transition Animation (2.5 to 3s) ----
+// ---- 3D Page Open & View Transition Animation (3 to 5 to 7 seconds) ----
 let page3dTimer = null;
-function triggerPage3DAnimation(title = 'VouchTrim', sub = 'Instant Digital Exchange'){
+function triggerPage3DAnimation(title = 'VouchTrim', sub = 'Instant Digital Exchange', durationMs = 4000){
   const overlay = document.getElementById('pageOpen3DOverlay');
   if(!overlay) return;
   const titleEl = document.getElementById('pageOpen3DTitle');
   const subEl = document.getElementById('pageOpen3DSub');
+  const progressBar = overlay.querySelector('.vt-3d-progress-bar');
+  
   if(titleEl) titleEl.innerHTML = title.includes('Trim') ? title : `${title}<span>Trim</span>`;
   if(subEl) subEl.textContent = sub;
+  
+  // Ensure duration is between 3 to 7 seconds
+  const validDuration = Math.max(3000, Math.min(7000, durationMs));
+  
+  if(progressBar){
+    progressBar.style.animation = 'none';
+    void progressBar.offsetWidth; // trigger reflow
+    progressBar.style.animation = `vtProgressFill ${validDuration / 1000}s cubic-bezier(.22,1,.36,1) forwards`;
+  }
+  
   overlay.hidden = false;
   overlay.classList.remove('fading');
   clearTimeout(page3dTimer);
   page3dTimer = setTimeout(() => {
     overlay.classList.add('fading');
     setTimeout(() => { overlay.hidden = true; }, 450);
-  }, 2500);
+  }, validDuration);
 }
 
 // ---- 3D Network Lost / Offline Monitoring ----
@@ -5238,6 +5611,40 @@ function handleMandatoryOnboardSubmit(e){
   showView('home');
 }
 
+function continueOnWhatsAppForCustomOrder(){
+  const adminPhone = (supportSettings.whatsapp || '+91 90000 12345').replace(/[^0-9]/g, '');
+  const user = currentUserProfile || { 
+    name: 'Customer', 
+    phone: '+91 98765 43210', 
+    email: 'customer@gmail.com', 
+    uid: '202600001',
+    registeredIp: '103.152.112.42',
+    mobileIp: '157.48.22.189',
+    networkIp: '192.168.1.104'
+  };
+  const regIp = user.registeredIp || clientIpAddress || '103.152.112.42';
+  const mobIp = user.mobileIp || mobileIpAddress || '157.48.22.189';
+  const netIp = user.networkIp || networkIpAddress || '192.168.1.104';
+
+  const text = `Hello VouchTrim Admin,
+
+I could not find which I need. I need a customized order.
+
+--- Customer Details ---
+• Name: ${user.name}
+• User ID: ${user.uid || '202600001'}
+• Phone: ${user.phone || '+91 98765 43210'}
+• Email: ${user.email || 'customer@gmail.com'}
+• Registered IP: ${regIp}
+• Mobile IP: ${mobIp}
+• Network IP: ${netIp}
+• Request: I could not find which I need. I need a customized order
+• Date: ${new Date().toLocaleString('en-IN')}`;
+
+  const url = `https://wa.me/${adminPhone}?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+}
+
 function updateProfileDetailsView(p){
   if(!p) return;
   const nameEl = document.getElementById('detailFullName');
@@ -5249,18 +5656,35 @@ function updateProfileDetailsView(p){
   const dobEl = document.getElementById('detailDob');
   const modeEl = document.getElementById('detailDisplayMode');
   const langEl = document.getElementById('detailLang');
-  const ipEl = document.getElementById('detailRegisteredIp');
+  const regIpEl = document.getElementById('detailRegisteredIp');
+  const mobIpEl = document.getElementById('detailMobileIp');
+  const netIpEl = document.getElementById('detailNetworkIp');
 
-  if(nameEl) nameEl.textContent = p.name;
-  if(uidEl) uidEl.textContent = p.uid;
-  if(emailEl) emailEl.textContent = p.email;
-  if(phoneEl) phoneEl.textContent = p.phone;
-  if(waEl) waEl.textContent = p.whatsapp;
+  if(nameEl) nameEl.textContent = p.name || 'Rahul Sharma';
+  if(uidEl) uidEl.textContent = p.uid || '202600001';
+  if(emailEl) emailEl.textContent = p.email || 'rahul@gmail.com';
+  if(phoneEl) phoneEl.textContent = p.phone || '+91 98765 43210';
+  if(waEl) waEl.textContent = p.whatsapp || p.phone || '+91 98765 43210';
   if(genderEl) genderEl.textContent = p.gender || 'Male';
   if(dobEl) dobEl.textContent = p.dob || '14 May 1998';
-  if(modeEl) modeEl.textContent = (p.theme || 'System').toUpperCase();
-  if(langEl) langEl.textContent = (p.lang || 'English').toUpperCase();
-  if(ipEl) ipEl.textContent = p.registeredIp || clientIpAddress;
+  
+  // Synchronize Display Mode display
+  const currentSavedTheme = localStorage.getItem('vouchtrim_theme');
+  const isDocLight = document.documentElement.classList.contains('light');
+  let displayModeStr = isDocLight ? 'Light' : 'Dark';
+  if(!currentSavedTheme || currentSavedTheme === 'system'){
+    displayModeStr = `System (${isDocLight ? 'Light' : 'Dark'})`;
+  } else if(currentSavedTheme === 'light'){
+    displayModeStr = 'Light';
+  } else {
+    displayModeStr = 'Dark';
+  }
+  if(modeEl) modeEl.textContent = displayModeStr;
+  
+  if(langEl) langEl.textContent = (p.lang || localStorage.getItem('vouchtrim_lang') || 'English').toUpperCase();
+  if(regIpEl) regIpEl.textContent = p.registeredIp || clientIpAddress || '103.152.112.42';
+  if(mobIpEl) mobIpEl.textContent = p.mobileIp || mobileIpAddress || '157.48.22.189';
+  if(netIpEl) netIpEl.textContent = p.networkIp || networkIpAddress || '192.168.1.104';
 }
 
 // ---- Demo Customer Login Handler ----
@@ -5297,7 +5721,9 @@ function handleDemoCustomerLogin(){
     dob: '15 Jan 1999',
     theme: 'system',
     lang: 'en',
-    registeredIp: '127.0.0.1',
+    registeredIp: '103.152.112.42',
+    mobileIp: '157.48.22.189',
+    networkIp: '192.168.1.104',
     isImmutable: true,
     status: 'Active · Rewards Unlocked'
   };
@@ -5306,7 +5732,7 @@ function handleDemoCustomerLogin(){
   localStorage.setItem('vouchtrim_customer_authed', 'true');
   localStorage.setItem('vouchtrim_session_role', 'customer');
   updateProfileDetailsView(demoProfile);
-  triggerPage3DAnimation('VouchTrim', 'Demo Customer Active');
+  triggerPage3DAnimation('VouchTrim', 'Demo Customer Active', 4000);
   showSuccess('Logged in as Rahul Sharma (Demo)');
   logEvent('🔑', 'Demo login active', `${demoProfile.name} (${demoProfile.email})`);
   syncSocketUserIdentity();
@@ -5333,7 +5759,7 @@ function handleAdminLogin(){
     currentUserProfile = { name: 'Platform Administrator', email: 'admin@gmail.com', uid: 'ADMIN-01', phone: '+91 90000 12345' };
     logEvent('🔑', 'Administrator logged in', 'Full platform control granted');
     showSuccess('Admin Authorized');
-    triggerPage3DAnimation('VouchTrim', 'Admin Control Center');
+    triggerPage3DAnimation('VouchTrim', 'Admin Control Center', 4000);
     syncSocketUserIdentity();
     showView('admin');
   } else {
@@ -5368,18 +5794,34 @@ function initAuthGate(){
   const destView = isCustomerAuthed() ? (isAdminSession() ? 'admin' : 'home') : 'login';
   showView(destView);
   if(destView === 'home' || destView === 'admin'){
-    triggerPage3DAnimation('VouchTrim', isAdminSession() ? 'Admin Control' : 'Instant Digital Exchange');
+    triggerPage3DAnimation('VouchTrim', isAdminSession() ? 'Admin Control' : 'Instant Digital Exchange', 4000);
   }
 }
-// NOTE: initAuthGate() is deliberately called at the very end of this script, not here.
-// It calls showView(), which calls trackPageVisit(), which needs `pagesVisited` — declared
-// much later in the file. Calling it this early caused a ReferenceError (temporal dead
-// zone) that silently aborted the rest of the script on every page load, which is why
-// the login button appeared completely unresponsive: attemptCustomerLogin() still existed
-// (function declarations are hoisted) but registeredAccounts and everything declared
-// after the crash point was never actually initialized.
 
 // ---- Theme: manual toggle + system-preference sync ----
+function syncThemeUI(){
+  const isLight = document.documentElement.classList.contains('light');
+  const singleSunSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2 12h2.2M19.8 12H22M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg>`;
+  const moonSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`;
+
+  const themeBtn = document.getElementById('themeBtn');
+  if(themeBtn){
+    themeBtn.innerHTML = isLight ? moonSvg : singleSunSvg;
+    themeBtn.title = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+  }
+
+  // Update Profile details display mode
+  const modeEl = document.getElementById('detailDisplayMode');
+  if(modeEl){
+    const saved = localStorage.getItem('vouchtrim_theme');
+    if(!saved || saved === 'system'){
+      modeEl.textContent = `System (${isLight ? 'Light' : 'Dark'})`;
+    } else {
+      modeEl.textContent = isLight ? 'Light' : 'Dark';
+    }
+  }
+}
+
 (function initTheme(){
   const saved = localStorage.getItem('vouchtrim_theme');
   if(saved){
@@ -5388,15 +5830,19 @@ function initAuthGate(){
     const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
     document.documentElement.classList.toggle('light', prefersLight);
   }
+  syncThemeUI();
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
     if(!localStorage.getItem('vouchtrim_theme')){
       document.documentElement.classList.toggle('light', e.matches);
+      syncThemeUI();
     }
   });
 })();
+
 function toggleTheme(){
   document.documentElement.classList.toggle('light');
   localStorage.setItem('vouchtrim_theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
+  syncThemeUI();
 }
 document.getElementById('themeBtn').addEventListener('click', toggleTheme);
 
@@ -5759,6 +6205,7 @@ function setThemeChoice(choice){
     localStorage.setItem('vouchtrim_theme', choice);
     document.documentElement.classList.toggle('light', choice === 'light');
   }
+  if(typeof syncThemeUI === 'function') syncThemeUI();
 }
 document.querySelectorAll('.theme-opt').forEach(btn => {
   btn.addEventListener('click', () => setThemeChoice(btn.dataset.theme));
@@ -6296,9 +6743,17 @@ function openCustomerDetail(custId){
 
   const ordersEl = document.getElementById('cdOrders');
   const ordersToShow = isLiveSession ? orders : SIMULATED_CUSTOMER_ORDERS;
-  ordersEl.innerHTML = ordersToShow.length ? ordersToShow.slice(0, 8).map(o => `
-    <div class="cd-list-row"><span class="l">${o.id} · ${o.item}</span><span class="r">${o.status || 'Pending'} · ${fmt(o.total ?? o.price)}</span></div>
-  `).join('') : '<p class="sub">No orders yet.</p>';
+  ordersEl.innerHTML = ordersToShow.length ? ordersToShow.slice(0, 8).map(o => {
+    const sLower = (o.status || 'pending').toLowerCase();
+    const isDelivered = sLower === 'delivered' || sLower === 'accepted';
+    return `
+    <div class="cd-list-row">
+      <span class="l">${o.id} · ${o.item}</span>
+      <span class="r">
+        <span class="os-status-pill status-${sLower} ${o._justDelivered ? 'status-transition-delivered' : ''}">${isDelivered ? '✓ ' : ''}${o.status || 'Pending'}</span> · ${fmt(o.total ?? o.price)}
+      </span>
+    </div>
+  `}).join('') : '<p class="sub">No orders yet.</p>';
 
   const actEl = document.getElementById('cdActivity');
   const activityToShow = isLiveSession ? behaviorLog : SIMULATED_CUSTOMER_ACTIVITY;
@@ -6580,10 +7035,18 @@ function renderOrdersAdmin(){
 function updateOrderStatus(orderId, status){
   const o = orders.find(x => x.id === orderId);
   if(!o) return;
+  const prevStatus = o.status;
   o.status = status;
-  logEvent('📦', 'Order status updated', `${orderId} → ${status}`);
-  showSuccess(`Order ${orderId} marked ${status}`);
+  if(status === 'Delivered' || status === 'Accepted'){
+    o._justDelivered = true;
+    setTimeout(() => { o._justDelivered = false; }, 2000);
+  }
+  logEvent('📦', 'Order status updated', `${orderId} · ${prevStatus} → ${status}`);
+  showSuccess(`Order ${orderId} status updated to ${status}`);
+  renderOrdersAdmin();
   if(typeof renderAllOrdersTable === 'function') renderAllOrdersTable();
+  if(typeof renderCustomerOrders === 'function') renderCustomerOrders();
+  if(typeof updateAdminStats === 'function') updateAdminStats();
 }
 renderOrdersAdmin();
 
@@ -6592,15 +7055,21 @@ let orderCategoryFilter = 'all';
 let orderDateFilter = 'all';
 
 function setOrderCategoryFilter(filter, btn){
-  orderCategoryFilter = filter;
-  document.querySelectorAll('.order-filter-chip:not(.date-chip)').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  orderCategoryFilter = filter || 'all';
+  document.querySelectorAll('.order-filter-chip:not(.date-chip)').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === orderCategoryFilter);
+  });
   renderAllOrdersTable();
+}
+function openAdminOrdersWithFilter(filter = 'all'){
+  showView('adminallorders');
+  setOrderCategoryFilter(filter);
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 function setOrderDateFilter(filter, btn){
   orderDateFilter = filter;
   document.querySelectorAll('.order-filter-chip.date-chip').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  if(btn) btn.classList.add('active');
   renderAllOrdersTable();
 }
 
@@ -6612,10 +7081,12 @@ function isSameCalendarDay(ts, dayOffsetFromToday){
 }
 function matchesOrderCategory(o){
   if(orderCategoryFilter === 'all') return true;
-  if(orderCategoryFilter === 'rejected') return o.deleted || o.status === 'Cancelled' || o.status === 'Rejected';
-  if(o.deleted) return false; // deleted orders only ever show under the Rejected filter
-  if(orderCategoryFilter === 'active') return o.status === 'Pending' || o.status === 'Processing';
-  if(orderCategoryFilter === 'accepted') return o.status === 'Delivered';
+  if(orderCategoryFilter === 'pending') return !o.deleted && (o.status === 'Pending' || !o.status);
+  if(orderCategoryFilter === 'confirmed' || orderCategoryFilter === 'processing') return !o.deleted && (o.status === 'Processing' || o.status === 'Confirmed');
+  if(orderCategoryFilter === 'delivered' || orderCategoryFilter === 'accepted') return !o.deleted && (o.status === 'Delivered' || o.status === 'Accepted');
+  if(orderCategoryFilter === 'rejected' || orderCategoryFilter === 'cancelled') return o.deleted || o.status === 'Cancelled' || o.status === 'Rejected';
+  if(orderCategoryFilter === 'active') return !o.deleted && (o.status === 'Pending' || o.status === 'Processing' || o.status === 'Confirmed' || !o.status);
+  if(o.deleted) return false;
   return true;
 }
 function matchesOrderDate(o){
@@ -6641,17 +7112,26 @@ function renderAllOrdersTable(){
         <th>Order ID</th><th>Customer</th><th>Item</th><th>Total</th><th>Status</th><th>Date</th><th></th>
       </tr></thead>
       <tbody>
-        ${filtered.map(o => `
+        ${filtered.map(o => {
+          const sLower = (o.status || 'pending').toLowerCase();
+          const isDelivered = sLower === 'delivered' || sLower === 'accepted';
+          return `
           <tr style="${o.deleted ? 'opacity:.5;' : ''}">
             <td class="mono">${o.id}</td>
             <td>${o.customerName || '—'} <span style="color:var(--text-faint); font-size:10.5px;">(${o.customerId || '—'})</span></td>
             <td>${o.item}</td>
             <td class="mono">${fmt(o.total)}</td>
-            <td>${o.deleted ? 'Deleted' : o.status}</td>
+            <td>
+              ${o.deleted ? '<span class="os-status-pill status-rejected">Deleted</span>' : `
+                <span class="os-status-pill status-${sLower} ${o._justDelivered ? 'status-transition-delivered' : ''}">
+                  ${isDelivered ? '✓ ' : ''}${o.status}
+                </span>
+              `}
+            </td>
             <td>${o.time}</td>
             <td>${o.deleted ? '' : `<button class="cust-apply" style="padding:5px 10px; font-size:11px;" onclick="deleteOrderAdmin('${o.id}')">Delete</button>`}</td>
           </tr>
-        `).join('')}
+        `}).join('')}
       </tbody>
     </table>
   `;
@@ -6665,6 +7145,7 @@ function deleteOrderAdmin(orderId){
     showSuccess(`Order ${orderId} deleted`);
     renderOrdersAdmin();
     renderAllOrdersTable();
+    if(typeof updateAdminStats === 'function') updateAdminStats();
   });
 }
 renderAllOrdersTable();
@@ -6741,11 +7222,37 @@ function calculateFees(price){
 })();
 
 // ---- 3D Cart Review & Instant Settlement System ----
-function saveCart(){
+function triggerCartAnimation(){
+  const cartControls = document.querySelectorAll(
+    '.icon-btn[data-view="cart"], .rail-btn[data-view="cart"], .bn-item[data-view="cart"]'
+  );
+  cartControls.forEach(ctrl => {
+    ctrl.classList.remove('cart-bounce');
+    const svg = ctrl.querySelector('svg');
+    if(svg) svg.classList.remove('cart-svg-shake');
+    const badge = ctrl.querySelector('.cart-badge');
+    if(badge) badge.classList.remove('cart-badge-bounce');
+
+    void ctrl.offsetWidth; // Force DOM reflow to re-trigger CSS animations cleanly
+
+    ctrl.classList.add('cart-bounce');
+    if(svg) svg.classList.add('cart-svg-shake');
+    if(badge) badge.classList.add('cart-badge-bounce');
+
+    setTimeout(() => {
+      ctrl.classList.remove('cart-bounce');
+      if(svg) svg.classList.remove('cart-svg-shake');
+      if(badge) badge.classList.remove('cart-badge-bounce');
+    }, 700);
+  });
+}
+
+function saveCart(shouldAnimate = false){
   try {
     localStorage.setItem('vouchtrim_cart_items', JSON.stringify(cartItems));
   } catch(e) {}
   updateCartBadges();
+  if(shouldAnimate) triggerCartAnimation();
 }
 
 function updateCartBadges(){
@@ -6773,10 +7280,10 @@ function buyNowAndReview(productId){
       off: p.off, emoji: p.emoji, bg: p.bg, cat: p.cat, qty: 1, description: p.description
     });
   }
-  saveCart();
+  saveCart(true);
   showView('cart');
   if(typeof trackProductView === 'function') trackProductView(p.name);
-  showSuccess(`Added ${p.name} — Review your 3D Cart Order`);
+  showSuccess(`Added ${p.name} — Review your Cart Order`);
 }
 
 function addToCartOnly(productId){
@@ -6794,7 +7301,7 @@ function addToCartOnly(productId){
       off: p.off, emoji: p.emoji, bg: p.bg, cat: p.cat, qty: 1, description: p.description
     });
   }
-  saveCart();
+  saveCart(true);
   showSuccess(`Added ${p.name} to Cart`);
 }
 
@@ -6805,7 +7312,7 @@ function updateCartQty(productId, delta){
   if(item.qty <= 0){
     cartItems = cartItems.filter(x => x.id !== productId);
   }
-  saveCart();
+  saveCart(delta > 0);
   render3DCartReview();
 }
 
@@ -6907,9 +7414,9 @@ function render3DCartReview(){
             <div class="cr3d-empty-box">🎁</div>
           </div>
           <div class="cr3d-empty-shadow"></div>
-          <h3 style="font-family:var(--display); font-size:21px; margin-bottom:6px;">Your 3D Cart is Empty</h3>
+          <h3 style="font-family:var(--display); font-size:21px; margin-bottom:6px;">Your Cart is Empty</h3>
           <p style="font-size:13px; color:var(--text-dim); max-width:340px; margin:0 auto 18px; line-height:1.5;">
-            Explore premium gift cards across food, gaming, streaming, and shopping with instant 3D wallet settlement.
+            Explore premium gift cards across food, gaming, streaming, and shopping with instant wallet settlement.
           </p>
           <button class="btn-coral" onclick="showView('browse')">Browse Gift Cards</button>
           
@@ -6956,7 +7463,7 @@ function render3DCartReview(){
         <div class="cr3d-title-group">
           <h2>
             <span>Cart Review (${totalItemsCount} item${totalItemsCount === 1 ? '' : 's'})</span>
-            <span class="cr3d-status-pill"><span class="cr3d-status-dot"></span> 3D Wallet Settlement</span>
+            <span class="cr3d-status-pill"><span class="cr3d-status-dot"></span> Instant Wallet Settlement</span>
           </h2>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -6966,10 +7473,10 @@ function render3DCartReview(){
       </div>
 
       <div class="cr3d-grid">
-        <!-- Left Stage: 3D Holographic Voucher + Item Review List -->
+        <!-- Left Stage: Holographic Voucher + Item Review List -->
         <div>
-          <!-- 3D Interactive Holographic Voucher Card -->
-          <div class="cr3d-card-stage" onclick="flip3DVoucher()" title="Click to Flip 3D Voucher Card">
+          <!-- Interactive Holographic Voucher Card -->
+          <div class="cr3d-card-stage" onclick="flip3DVoucher()" title="Click to Flip Voucher Card">
             <div class="cr3d-card-3d ${isVoucherFlipped ? 'flipped' : ''}" id="cr3dVoucherCard">
               <!-- Front Face -->
               <div class="cr3d-card-face cr3d-card-front" style="background:${primary.bg || 'linear-gradient(135deg, #181534, #4c1d95)'};">
@@ -6989,7 +7496,7 @@ function render3DCartReview(){
                   </div>
                   <div class="cr3d-flip-btn">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
-                    Flip 3D Card
+                    Flip Voucher Card
                   </div>
                 </div>
               </div>
@@ -7360,16 +7867,60 @@ async function placeOrder(brand, itemName, price, gst = 0, platformFee = 0, tota
   document.getElementById('orderSuccessOverlay').hidden = false;
 }
 
-// ---- Live analytics stats (Total Users, Live Orders, Revenue, Pending) ----
+// ---- Live analytics stats (Total Users, Live Online, Live Orders, Wallet Pool, Order Pipeline Breakdown) ----
 function updateAdminStats(){
   const totalUsersEl = document.getElementById('statTotalUsers');
+  const onlineUsersEl = document.getElementById('statOnlineUsers');
   const liveOrdersEl = document.getElementById('statLiveOrders');
   const revenueEl = document.getElementById('statRevenue');
   const pendingEl = document.getElementById('statPending');
-  if(totalUsersEl) totalUsersEl.textContent = customers.length;
-  if(liveOrdersEl) liveOrdersEl.textContent = liveOrderCount;
-  if(revenueEl) revenueEl.textContent = fmt(totalRevenue);
+  const activeSessionsCountEl = document.getElementById('activeSessionsCount');
+
+  // 1. Registered Users Count
+  const totalCustomers = Array.isArray(customers) ? customers.length : 0;
+  if(totalUsersEl) totalUsersEl.textContent = totalCustomers;
+
+  // 2. Live Online Count
+  const onlineCount = (Array.isArray(activeLiveSessions) && activeLiveSessions.length > 0) ? activeLiveSessions.length : 1;
+  if(onlineUsersEl) onlineUsersEl.textContent = onlineCount;
+  if(activeSessionsCountEl) activeSessionsCountEl.textContent = `${onlineCount} live`;
+
+  // 3. Live Active Orders (Pending + Processing)
+  const activeOrders = orders.filter(o => !o.deleted && (o.status === 'Pending' || o.status === 'Processing' || o.status === 'Confirmed' || !o.status));
+  if(liveOrdersEl) liveOrdersEl.textContent = activeOrders.length;
+
+  // 4. Wallet Pool: Exact sum of all registered customers' balances
+  const totalWalletPool = customers.reduce((sum, c) => sum + (Number(c.balance) || 0), 0);
+  if(revenueEl) revenueEl.textContent = fmt(totalWalletPool);
+
+  // 5. Signup Requests Pending
   if(pendingEl) pendingEl.textContent = signupRequests.length;
+
+  // 6. Order Pipeline Quantities & Total Values
+  const pendingOrders = orders.filter(o => !o.deleted && (o.status === 'Pending' || !o.status));
+  const confirmedOrders = orders.filter(o => !o.deleted && (o.status === 'Processing' || o.status === 'Confirmed'));
+  const deliveredOrders = orders.filter(o => !o.deleted && (o.status === 'Delivered' || o.status === 'Accepted'));
+  const cancelledOrders = orders.filter(o => o.deleted || o.status === 'Cancelled' || o.status === 'Rejected');
+
+  const pQtyEl = document.getElementById('statPendingOrdersQty');
+  const pValEl = document.getElementById('statPendingOrdersVal');
+  if(pQtyEl) pQtyEl.textContent = pendingOrders.length;
+  if(pValEl) pValEl.textContent = fmt(pendingOrders.reduce((s, o) => s + (Number(o.total) || Number(o.price) || 0), 0)) + ' total';
+
+  const cQtyEl = document.getElementById('statConfirmedOrdersQty');
+  const cValEl = document.getElementById('statConfirmedOrdersVal');
+  if(cQtyEl) cQtyEl.textContent = confirmedOrders.length;
+  if(cValEl) cValEl.textContent = fmt(confirmedOrders.reduce((s, o) => s + (Number(o.total) || Number(o.price) || 0), 0)) + ' total';
+
+  const dQtyEl = document.getElementById('statDeliveredOrdersQty');
+  const dValEl = document.getElementById('statDeliveredOrdersVal');
+  if(dQtyEl) dQtyEl.textContent = deliveredOrders.length;
+  if(dValEl) dValEl.textContent = fmt(deliveredOrders.reduce((s, o) => s + (Number(o.total) || Number(o.price) || 0), 0)) + ' total';
+
+  const xQtyEl = document.getElementById('statCancelledOrdersQty');
+  const xValEl = document.getElementById('statCancelledOrdersVal');
+  if(xQtyEl) xQtyEl.textContent = cancelledOrders.length;
+  if(xValEl) xValEl.textContent = fmt(cancelledOrders.reduce((s, o) => s + (Number(o.total) || Number(o.price) || 0), 0)) + ' total';
 }
 
 // ---- Last 7 Days chart (illustrative demo trend — no historical persistence exists) ----
@@ -8248,6 +8799,7 @@ document.getElementById('regForm').addEventListener('submit', function(e){
 
 // Runs last, on purpose — see the note above initAuthGate()'s definition.
 initAuthGate();
+if(typeof updateAdminStats === 'function') updateAdminStats();
 </script>
 </body>
 </html>
